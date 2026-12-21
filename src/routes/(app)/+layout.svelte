@@ -1,46 +1,33 @@
 <script lang="ts">
-  import "../../app.css";
-  import { goto } from "$app/navigation";
-  import { onMount } from "svelte";
-  import {
-    handleSubscribe,
-    isSubscriptionValid,
-  } from "$lib/notificationManager";
-  import BottomBar from "$lib/components/bottomBar.svelte";
-  import House from "phosphor-svelte/lib/House";
-  import User from "phosphor-svelte/lib/User";
-  import List from "phosphor-svelte/lib/List";
-  import Oven from "phosphor-svelte/lib/Oven";
-  let { children } = $props();
+	import { goto } from "$app/navigation";
+	import { onMount } from "svelte";
+	import { handleSubscribe, isSubscriptionValid } from "$lib/notificationManager";
+	import AppShell from "$lib/components/layout/app-shell.svelte";
 
-  let userId;
+	let { children } = $props();
 
-  onMount(() => {
-    userId = localStorage.getItem("userId");
-    if (userId === null) {
-      goto("/login");
-      return;
-    }
+	onMount(() => {
+		const userId = localStorage.getItem("userId");
+		if (userId === null) {
+			void goto("/login/");
+			return;
+		}
 
-    (async () => {
-      const isValid = await isSubscriptionValid();
+		const parsedUserId = Number.parseInt(userId);
 
-      if (!isValid) {
-        await handleSubscribe(Number.parseInt(userId));
-      }
-    })();
-  });
+		void (async () => {
+			try {
+				const isValid = await isSubscriptionValid();
+				if (!isValid) {
+					await handleSubscribe(parsedUserId);
+				}
+			} catch (error) {
+				console.error("Notification setup failed", error);
+			}
+		})();
+	});
 </script>
 
-<link rel="stylesheet" href="/site.css" />
-
-{@render children()}
-<BottomBar
-  options={[
-    { icon: House, optionName: "/" as const },
-    { icon: Oven, optionName: "/recipes" as const },
-    { icon: List, optionName: "/grocery_lists" as const },
-    { icon: User, optionName: "/profile" as const },
-  ] as const}
-  selected={"home"}
-/>
+<AppShell>
+	{@render children()}
+</AppShell>

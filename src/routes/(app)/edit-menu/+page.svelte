@@ -1,110 +1,152 @@
 <script lang="ts">
-  import MenuRenderer from "$lib/components/menuRenderer.svelte";
-  import MenuItemEditor from "$lib/components/menuItemEditor.svelte";
-  import UiButton from "$lib/components/uiButton.svelte";
-  import Navbar from "$lib/components/navbar.svelte";
-  import { APIUrl } from "../../../constants.js";
+	import { onMount } from "svelte";
+	import { page } from "$app/state";
+	import ForkKnife from "phosphor-svelte/lib/ForkKnife";
+	import Plus from "phosphor-svelte/lib/Plus";
+	import Spinner from "phosphor-svelte/lib/Spinner";
+	import { APIUrl } from "$lib/constants.js";
+	import { MenuApi } from "$lib/api/menu.js";
+	import PageHeader from "$lib/components/layout/page-header.svelte";
+	import LoadingState from "$lib/components/feedback/loading-state.svelte";
+	import ErrorAlert from "$lib/components/feedback/error-alert.svelte";
+	import EmptyState from "$lib/components/feedback/empty-state.svelte";
+	import MenuItemEditor from "$lib/components/menu/menu-item-editor.svelte";
+	import MenuRenderer from "$lib/components/menu/menu-renderer.svelte";
+	import { Button } from "$lib/components/ui/button/index.js";
+	import type { Menu, MenuItem } from "$lib/menu.js";
+	import { itemsToSections } from "$lib/menu.js";
+	import { errorMessage, formatMenuDate, toJsDate } from "$lib/tools.js";
+	import { toastError, toastSuccess } from "$lib/toast.js";
 
-  import { page } from "$app/state";
-  import { onMount } from "svelte";
-  import UiButtonLink from "$lib/components/uiButtonLink.svelte";
+	let menuId = $state<number | null>(null);
+	let menu = $state<Menu | null>(null);
+	let items = $state<Array<MenuItem>>([]);
+	let loading = $state(true);
+	let error = $state<string | null>(null);
+	let creating = $state(false);
 
-  let menuId: string | null = null;
+	const menuApi = new MenuApi(APIUrl);
+	const menuSections = $derived(itemsToSections(items));
 
-  let menu = $state({
-    name: "Placeholder",
-    date: new Date(),
-  });
-  let visibleItems = $state([] as Array<MenuItemType>);
+	const load = async () => {
+		if (menuId === null) return;
+		error = null;
+		try {
+			const [menuResult, itemResult] = await Promise.all([
+				menuApi.find(menuId),
+				menuApi.findItems(menuId),
+			]);
+			menu = menuResult;
+			items = itemResult;
+		} catch (err) {
+			error = errorMessage(err);
+		}
+	};
 
-  onMount(() => {
-    menuId = page.url.searchParams.get("menu-id");
-    fetchMenu();
-    fetchMenuItems();
-  });
+	const refreshItems = async () => {
+		if (menuId === null) return;
+		try {
+			items = await menuApi.findItems(menuId);
+		} catch (err) {
+			toastError(errorMessage(err));
+		}
+	};
 
-  const fetchMenu = async () => {
-    menu = await fetch(`${APIUrl}/api/menu/${menuId}`)
-      .then((resp) => resp.json())
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+	const retry = async () => {
+		loading = true;
+		await load();
+		loading = false;
+	};
 
-  const fetchMenuItems = async () => {
-    await fetch(`${APIUrl}/api/menu/${menuId}/items`)
-      .then((resp) => resp.json())
-      .then((respJson) => (visibleItems = respJson))
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+	onMount(async () => {
+		const rawId = page.url.searchParams.get("menu-id");
+		const parsed = rawId === null ? Number.NaN : Number.parseInt(rawId);
+		if (Number.isNaN(parsed)) {
+			error = "No menu was specified to edit.";
+			loading = false;
+			return;
+		}
+		menuId = parsed;
+		await load();
+		loading = false;
+	});
 
-  const toUppercase = (s: string) => {
-    return s.charAt(0).toUpperCase() + s.slice(1);
-  };
-
-  const itemsToSections = (
-    items: Array<MenuItemType>,
-  ): Map<string, Array<MenuItemType>> => {
-    let sections = new Map();
-
-    items.forEach((menuItem) => {
-      const sectionName = toUppercase(
-        menuItem.section == null ? "Mains" : menuItem.section,
-      );
-      if (!sections.has(sectionName)) {
-        sections.set(sectionName, []);
-      }
-      sections.get(sectionName).push(menuItem);
-    });
-
-    return sections;
-  };
-
-  const createMenuItem = async () => {
-    await fetch(`${APIUrl}/api/menu/${menuId}/create-item`, {
-      method: "POST",
-      body: new URLSearchParams({ name: "", description: "" }),
-    }).catch((error) => {
-      console.log(error);
-    });
-
-    fetchMenuItems();
-  };
-
-  let menuSections = $derived(itemsToSections(visibleItems));
+	const createItem = async () => {
+		if (menuId === null || creating) return;
+		creating = true;
+		try {
+			await menuApi.createItem(menuId);
+			await refreshItems();
+			toastSuccess("Menu item added");
+		} catch (err) {
+			toastError(errorMessage(err));
+		} finally {
+			creating = false;
+		}
+	};
 </script>
 
-{#snippet backButton()}
-  <UiButtonLink text="← Back" href="/admin" />
-{/snippet}
+<PageHeader
+	title={menu?.name ?? "Edit menu"}
+	description={menu ? formatMenuDate(toJsDate(menu.date)) : "Add and arrange dishes on this menu."}
+	backHref="/admin/"
+	backLabel="All menus"
+>
+	{#snippet actions()}
+		<Button size="sm" onclick={createItem} disabled={creating || loading || menuId === null}>
+			{#if creating}
+				<Spinner class="animate-spin" />
+			{:else}
+				<Plus />
+			{/if}
+			New item
+		</Button>
+	{/snippet}
+</PageHeader>
 
-<Navbar mainItem={backButton} />
+{#if loading}
+	<LoadingState rows={4} />
+{:else if error}
+	<div class="space-y-3">
+		<ErrorAlert message={error} title="Could not load menu" />
+		{#if menuId !== null}
+			<Button variant="outline" onclick={retry}>Try again</Button>
+		{/if}
+	</div>
+{:else if menu}
+	<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+		<div class="space-y-3">
+			<div>
+				<h2 class="text-sm font-semibold">Dishes</h2>
+				<p class="text-muted-foreground text-xs">
+					Edit a dish and save to update the preview.
+				</p>
+			</div>
+			{#if items.length === 0}
+				<EmptyState
+					title="No dishes yet"
+					description="Add the first dish to build this menu."
+					icon={ForkKnife}
+				>
+					{#snippet action()}
+						<Button onclick={createItem} disabled={creating}>
+							<Plus />
+							New item
+						</Button>
+					{/snippet}
+				</EmptyState>
+			{:else}
+				<div class="space-y-3">
+					{#each items as item (item.id)}
+						<MenuItemEditor {item} onchange={refreshItems} />
+					{/each}
+				</div>
+			{/if}
+		</div>
 
-<div class="grid grid-cols-1 md:grid-cols-2 my-4">
-  <div class="menu-editor md:px-6 py-6 px-4">
-    <div class="menu-editors grid gap-4">
-      {#each visibleItems as menuItem (menuItem.id)}
-        <MenuItemEditor
-          itemId={menuItem.id}
-          name={menuItem.name}
-          description={menuItem.description}
-          section={menuItem.section}
-          onchange={fetchMenuItems}
-        />
-      {/each}
-    </div>
-    <div class="flex justify-between mt-4">
-      <UiButton text="New" action={createMenuItem} color="#fb4934" />
-    </div>
-  </div>
-
-  <section class="menu-preview">
-    <MenuRenderer
-      menuName={menu.name}
-      menuDate={new Date(menu.date)}
-      sections={menuSections}
-    />
-  </section>
-</div>
+		<section class="space-y-2 md:sticky md:top-16 md:self-start">
+			<h2 class="text-sm font-semibold">Preview</h2>
+			<MenuRenderer name={menu.name} date={toJsDate(menu.date)} sections={menuSections} />
+		</section>
+	</div>
+{/if}

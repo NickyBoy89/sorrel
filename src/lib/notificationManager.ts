@@ -1,4 +1,4 @@
-import { APIUrl } from "../constants";
+import { APIUrl } from "$lib/constants";
 
 // This function is needed because Chrome doesn't accept a base64 encoded string
 // as value for applicationServerKey in pushManager.subscribe yet

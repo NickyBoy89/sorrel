@@ -1,95 +1,131 @@
 <script lang="ts">
-  import Plus from "phosphor-svelte/lib/Plus";
-  import { onMount } from "svelte";
-  import { APIUrl } from "../../../constants";
-  import { Recipe, RecipeId } from "$lib/recipe";
-  import { page } from "$app/state";
-  import Modal from "$lib/design-kit/Modal.svelte";
-  import Card from "$lib/design-kit/Card.svelte";
-  import { Recipes } from "$lib/api/recipe";
-  import TextField from "$lib/design-kit/form-fields/TextField.svelte";
-  import UiButton from "$lib/components/uiButton.svelte";
+	import { onMount } from "svelte";
+	import ForkKnife from "phosphor-svelte/lib/ForkKnife";
+	import Plus from "phosphor-svelte/lib/Plus";
+	import Spinner from "phosphor-svelte/lib/Spinner";
+	import { APIUrl } from "$lib/constants.js";
+	import { Recipes } from "$lib/api/recipe.js";
+	import PageHeader from "$lib/components/layout/page-header.svelte";
+	import LoadingState from "$lib/components/feedback/loading-state.svelte";
+	import ErrorAlert from "$lib/components/feedback/error-alert.svelte";
+	import EmptyState from "$lib/components/feedback/empty-state.svelte";
+	import LabeledInput from "$lib/components/forms/labeled-input.svelte";
+	import RecipeCard from "$lib/components/recipe/recipe-card.svelte";
+	import { Button } from "$lib/components/ui/button/index.js";
+	import * as Dialog from "$lib/components/ui/dialog/index.js";
+	import { DEFAULT_RECIPE_COLOR, type Recipe } from "$lib/recipe.js";
+	import { errorMessage } from "$lib/tools.js";
+	import { toastError, toastSuccess } from "$lib/toast.js";
 
-  type RecipeCard = {
-    id: RecipeId;
-    text: string;
-    color: string;
-  };
+	let recipes = $state<Array<Recipe>>([]);
+	let loading = $state(true);
+	let error = $state<string | null>(null);
+	let createOpen = $state(false);
+	let newName = $state("");
+	let creating = $state(false);
 
-  let recipeId: RecipeId | null = $state(null);
+	const api = new Recipes(APIUrl);
 
-  let recipes: Recipe[] = $state([]);
+	const load = async () => {
+		loading = true;
+		error = null;
+		try {
+			recipes = await api.findAll();
+		} catch (err) {
+			error = errorMessage(err);
+		} finally {
+			loading = false;
+		}
+	};
 
-  let createRecipeModalVisible = $state(false);
+	onMount(load);
 
-  const api = new Recipes(APIUrl);
-
-  const updateRecipes = async () => {
-    const recipeIds = await api.findAllIds();
-
-    recipes = await Promise.all(recipeIds.map(api.find.bind(api)));
-  };
-
-  onMount(async () => {
-    const recipeIdParam = page.url.searchParams.get("id");
-    if (recipeIdParam !== null) {
-      recipeId = RecipeId.decode(Number.parseInt(recipeIdParam));
-    }
-
-    await updateRecipes();
-  });
-
-  let createdRecipeName: string = $state("");
+	const createRecipe = async (event: SubmitEvent) => {
+		event.preventDefault();
+		const name = newName.trim();
+		if (creating || name.length === 0) return;
+		creating = true;
+		try {
+			await api.create({ name, color: DEFAULT_RECIPE_COLOR, ingredient_ids: [] });
+			createOpen = false;
+			newName = "";
+			toastSuccess("Recipe created");
+			await load();
+		} catch (err) {
+			toastError(errorMessage(err));
+		} finally {
+			creating = false;
+		}
+	};
 </script>
 
-{#snippet recipeCard(data: RecipeCard)}
-  <a
-    href="/recipes/recipe?id={data.id}"
-    class="flex flex-col text-center m-4 cursor-pointer"
-  >
-    <Card class="w-32 h-24 {data.color}" />
-    <div class="text-sm">{data.text}</div>
-  </a>
-{/snippet}
+<PageHeader title="Recipes" description="Save dishes and keep their ingredients handy.">
+	{#snippet actions()}
+		<Button size="sm" onclick={() => (createOpen = true)}>
+			<Plus />
+			New recipe
+		</Button>
+	{/snippet}
+</PageHeader>
 
-<Modal bind:visible={createRecipeModalVisible}>
-  <Card>
-    <div class="flex flex-col">
-      <div class="text-xl font-semibold">Name</div>
-      <TextField bind:initialValue={createdRecipeName} onchange={() => {}} />
-      <UiButton
-        action={async () => {
-          await api.create({
-            name: createdRecipeName,
-            color: "#ffffff",
-            ingredients: [],
-          });
+{#if loading}
+	<LoadingState rows={4} />
+{:else if error}
+	<div class="space-y-3">
+		<ErrorAlert message={error} title="Could not load recipes" />
+		<Button variant="outline" onclick={load}>Try again</Button>
+	</div>
+{:else if recipes.length === 0}
+	<EmptyState
+		title="No recipes yet"
+		description="Create your first recipe to get started."
+		icon={ForkKnife}
+	>
+		{#snippet action()}
+			<Button onclick={() => (createOpen = true)}>
+				<Plus />
+				New recipe
+			</Button>
+		{/snippet}
+	</EmptyState>
+{:else}
+	<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+		{#each recipes as recipe (recipe.id)}
+			<RecipeCard {recipe} />
+		{/each}
+	</div>
+{/if}
 
-          createRecipeModalVisible = false;
-
-          void updateRecipes();
-        }}
-        text="Create"
-      />
-    </div>
-  </Card>
-</Modal>
-
-<div class="flex flex-wrap">
-  <button
-    class="flex flex-col text-center m-4 cursor-pointer"
-    onclick={() => (createRecipeModalVisible = !createRecipeModalVisible)}
-  >
-    <Card class="w-32 h-24">
-      <Plus />
-    </Card>
-    <div class="text-sm">Add new...</div>
-  </button>
-  {#each recipes as recipe}
-    {@render recipeCard({
-      id: recipe.id,
-      text: recipe.name,
-      color: recipe.color,
-    })}
-  {/each}
-</div>
+<Dialog.Root bind:open={createOpen}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>New recipe</Dialog.Title>
+			<Dialog.Description>Give the recipe a name to get started.</Dialog.Description>
+		</Dialog.Header>
+		<form class="space-y-4" onsubmit={createRecipe}>
+			<LabeledInput
+				id="new-recipe-name"
+				label="Name"
+				placeholder="e.g. Roast chicken"
+				bind:value={newName}
+				disabled={creating}
+			/>
+			<Dialog.Footer>
+				<Button
+					type="button"
+					variant="outline"
+					disabled={creating}
+					onclick={() => (createOpen = false)}
+				>
+					Cancel
+				</Button>
+				<Button type="submit" disabled={creating || newName.trim().length === 0}>
+					{#if creating}
+						<Spinner class="animate-spin" />
+					{/if}
+					Create
+				</Button>
+			</Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>

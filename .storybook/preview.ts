@@ -19,7 +19,8 @@ const preview: Preview = {
 
     backgrounds: {
       options: {
-        dark: { name: 'Dark', value: '#333' },
+        light: { name: 'Light', value: '#ffffff' },
+        dark: { name: 'Dark', value: '#0f0f0f' },
       }
     }
   },

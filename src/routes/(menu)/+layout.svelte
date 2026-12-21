@@ -1,9 +1,7 @@
 <script lang="ts">
-  import '../../app.css';
 	let { children } = $props();
 </script>
 
-{@render children()}
-
-<style>
-</style>
+<div class="min-h-svh">
+	{@render children()}
+</div>
