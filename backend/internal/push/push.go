@@ -34,7 +34,10 @@ func SendNotificationToUser(tx *sql.Tx, userId int, message PushMessage) (bool, 
 		return success, err
 	}
 
-	subs, err := tx.Query("SELECT id, endpoint, keys_auth, keys_p256dh FROM notification_subscriptions WHERE user_id = ?", userId)
+	subs, err := tx.Query(`SELECT notification_subscriptions.id, notification_subscriptions.endpoint, notification_subscriptions.keys_auth, notification_subscriptions.keys_p256dh
+		FROM notification_subscriptions
+		JOIN users ON users.id = notification_subscriptions.user_id
+		WHERE notification_subscriptions.user_id = ? AND users.enrollment_status = 'active'`, userId)
 	if err != nil {
 		return success, err
 	}

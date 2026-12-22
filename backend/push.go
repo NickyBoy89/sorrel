@@ -12,12 +12,25 @@ import (
 )
 
 func handleVAPIDPublicKeyRequest(w http.ResponseWriter, r *http.Request) {
-	w.Header().Add("Access-Control-Allow-Origin", "*")
+	if handlePreflight(w, r) {
+		return
+	}
+	if r.Method != http.MethodGet {
+		http.Error(w, "wrong method", http.StatusMethodNotAllowed)
+		return
+	}
 
 	w.Write([]byte(push.Pub))
 }
 
 func handlePushSubscription(w http.ResponseWriter, r *http.Request) {
+	if handlePreflight(w, r) {
+		return
+	}
+	if r.Method != http.MethodPost {
+		http.Error(w, "wrong method", http.StatusMethodNotAllowed)
+		return
+	}
 
 	var sub struct {
 		UserID int                  `json:"userId"`
@@ -29,14 +42,22 @@ func handlePushSubscription(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Info("incoming subscription", "sub", sub)
+	log.Info("incoming subscription", "userId", sub.UserID)
 
 	if sub.Sub.Endpoint == "" || sub.Sub.Keys.Auth == "" || sub.Sub.Keys.P256dh == "" {
 		http.Error(w, "error: One of the fields was empty", http.StatusBadRequest)
 		return
 	}
 
-	w.Header().Add("Access-Control-Allow-Origin", "*")
+	user, err := findUserByID(sub.UserID)
+	if err != nil {
+		http.Error(w, "error: Unknown or invalid member ID", http.StatusBadRequest)
+		return
+	}
+	if user.EnrollmentStatus != EnrollmentActive {
+		http.Error(w, "error: This account is paused", http.StatusForbidden)
+		return
+	}
 
 	if _, err := db.DB.Exec("INSERT INTO notification_subscriptions (user_id, endpoint, keys_auth, keys_p256dh) VALUES (?, ?, ?, ?)",
 		sub.UserID,
@@ -53,7 +74,9 @@ func handlePushSubscription(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleCheckSubscription(w http.ResponseWriter, r *http.Request) {
-	w.Header().Add("Access-Control-Allow-Origin", "*")
+	if handlePreflight(w, r) {
+		return
+	}
 
 	if r.Method != http.MethodPost {
 		http.Error(w, "wrong method", http.StatusMethodNotAllowed)

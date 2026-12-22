@@ -82,6 +82,19 @@ var serveCommand = &cobra.Command{
 			return
 		}
 
+		// With no accounts yet there is no administrator to generate an invite.
+		// Create a short-lived bootstrap code and print it to the server log.
+		if userCount, err := countUsers(); err == nil && userCount == 0 {
+			if invite, inviteErr := createInvite(); inviteErr != nil {
+				log.Error("error creating bootstrap invitation code", "error", inviteErr)
+			} else {
+				log.Info("No users exist yet. Use this invitation code to create the first administrator account",
+					"code", invite.Code,
+					"expires_at", invite.ExpiresAt.Format(time.RFC3339),
+				)
+			}
+		}
+
 		// Initialize auth
 
 		var authMiddleware middleware.AuthMiddleware
@@ -115,6 +128,18 @@ var serveCommand = &cobra.Command{
 
 		http.HandleFunc("/api/auth/login", authHandler.LoginHandler)
 		http.HandleFunc("/api/auth/callback", authHandler.CallbackHandler)
+
+		// Member onboarding and sign-in
+		http.HandleFunc("/api/invites/validate", handleValidateInvite)
+		http.HandleFunc("/api/register", handleRegister)
+		http.HandleFunc("/api/auth/member/login", handleMemberLogin)
+		http.HandleFunc("/api/auth/member/logout", handleMemberLogout)
+		http.HandleFunc("/api/auth/member/me", handleMemberMe)
+
+		// Admin user management
+		http.HandleFunc("/api/admin/invites", handleAdminInvites)
+		http.HandleFunc("/api/admin/users", handleAdminUsers)
+		http.HandleFunc("/api/admin/users/{userId}/status", handleAdminSetUserStatus)
 
 		// Application
 		http.HandleFunc("/api/menu/{menuId}", handleGetMenu)

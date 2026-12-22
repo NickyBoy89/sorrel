@@ -60,20 +60,33 @@ export const handleSubscribe = async (inviteCode: number) => {
         })
     })
 
-    const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey)
-    }).catch((error) => {
+    let subscription: PushSubscription | undefined;
+    try {
+        subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidKey)
+        });
+    } catch (error) {
         console.log(error);
-    });
+        throw new Error("Notifications could not be enabled on this device.");
+    }
+
+    if (!subscription) {
+        throw new Error("Notifications could not be enabled on this device.");
+    }
 
     console.log("Subscribed user...");
 
-    await fetch(`${APIUrl}/api/push/subscribe`, {
+    const response = await fetch(`${APIUrl}/api/push/subscribe`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             userId: inviteCode,
-            sub: subscription?.toJSON()
+            sub: subscription.toJSON()
         }),
     });
+    if (!response.ok) {
+        const body = await response.text().catch(() => "");
+        throw new Error(body.trim() || "Could not save your notification settings.");
+    }
 }

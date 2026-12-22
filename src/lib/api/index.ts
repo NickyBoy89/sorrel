@@ -1,3 +1,13 @@
+export class ApiError extends Error {
+	readonly status: number;
+
+	constructor(message: string, status: number) {
+		super(message);
+		this.name = "ApiError";
+		this.status = status;
+	}
+}
+
 export class Api {
 	readonly url: string;
 
@@ -9,7 +19,10 @@ export class Api {
 		const response = await fetch(`${this.url}${path}`, init);
 		if (!response.ok) {
 			const body = await response.text().catch(() => "");
-			throw new Error(body.trim() || response.statusText || `Request failed (${response.status})`);
+			throw new ApiError(
+				body.trim() || response.statusText || `Request failed (${response.status})`,
+				response.status,
+			);
 		}
 		return response;
 	}

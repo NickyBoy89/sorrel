@@ -15,9 +15,13 @@
 		required?: boolean;
 		autocomplete?: HTMLInputAttributes["autocomplete"];
 		inputmode?: HTMLInputAttributes["inputmode"];
+		autocapitalize?: HTMLInputAttributes["autocapitalize"];
+		spellcheck?: HTMLInputAttributes["spellcheck"];
+		maxlength?: number;
 		error?: string;
 		hint?: string;
 		class?: string;
+		inputClass?: string;
 	};
 
 	let {
@@ -31,9 +35,13 @@
 		required = false,
 		autocomplete,
 		inputmode,
+		autocapitalize,
+		spellcheck,
+		maxlength,
 		error,
 		hint,
 		class: className,
+		inputClass,
 	}: Props = $props();
 </script>
 
@@ -48,6 +56,10 @@
 		{required}
 		{autocomplete}
 		{inputmode}
+		{autocapitalize}
+		{spellcheck}
+		{maxlength}
+		class={inputClass}
 		bind:value
 		aria-invalid={error ? true : undefined}
 		aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}

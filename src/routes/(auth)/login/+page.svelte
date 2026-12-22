@@ -1,50 +1,40 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
-	import Bell from "phosphor-svelte/lib/Bell";
 	import Spinner from "phosphor-svelte/lib/Spinner";
-	import { handleSubscribe } from "$lib/notificationManager";
+	import { APIUrl } from "$lib/constants.js";
+	import { AuthApi } from "$lib/api/auth.js";
 	import { Button } from "$lib/components/ui/button/index.js";
 	import * as Card from "$lib/components/ui/card/index.js";
 	import LabeledInput from "$lib/components/forms/labeled-input.svelte";
 	import { errorMessage } from "$lib/tools.js";
 
 	let inviteCodeValue = $state("");
-	let statusMessage = $state("");
-	let notificationsPanelOpen = $state(false);
-	let parsedInviteCode = $state<number | null>(null);
-	let subscribing = $state(false);
+	let error = $state<string | null>(null);
+	let submitting = $state(false);
 
-	const handleSubmitCode = (event: SubmitEvent) => {
+	const authApi = new AuthApi(APIUrl);
+
+	const handleSubmitCode = async (event: SubmitEvent) => {
 		event.preventDefault();
-		const trimmed = inviteCodeValue.trim();
+		if (submitting) return;
 
-		if (trimmed.length === 0) {
-			statusMessage = "Enter your invite code to continue.";
+		const normalized = inviteCodeValue.trim().toUpperCase().replaceAll(" ", "");
+		inviteCodeValue = normalized;
+
+		if (!/^[A-Z0-9]{8}$/.test(normalized)) {
+			error = "Enter the 8-character invitation code from your administrator.";
 			return;
 		}
 
-		const code = Number.parseInt(trimmed);
-		if (!/^\d+$/.test(trimmed) || Number.isNaN(code)) {
-			statusMessage = `"${inviteCodeValue}" is not a valid numeric invite code.`;
-			return;
-		}
-
-		statusMessage = "";
-		parsedInviteCode = code;
-		localStorage.setItem("userId", code.toString());
-		notificationsPanelOpen = true;
-	};
-
-	const subscribeUser = async () => {
-		if (parsedInviteCode === null || subscribing) return;
-		subscribing = true;
+		error = null;
+		submitting = true;
 		try {
-			await handleSubscribe(parsedInviteCode);
-			await goto("/");
-		} catch (error) {
-			statusMessage = errorMessage(error);
+			await authApi.validateInvite(normalized);
+			await goto(`/register/?code=${encodeURIComponent(normalized)}`);
+		} catch (err) {
+			error = errorMessage(err);
 		} finally {
-			subscribing = false;
+			submitting = false;
 		}
 	};
 </script>
@@ -58,49 +48,40 @@
 	</div>
 
 	<Card.Root>
-		{#if !notificationsPanelOpen}
-			<Card.Header>
-				<Card.Title>Enter your invite code</Card.Title>
-				<Card.Description>
-					We use invite codes to connect you to the people sharing menus and lists with you.
-				</Card.Description>
-			</Card.Header>
-			<Card.Content class="mt-3">
-				<form class="space-y-4" onsubmit={handleSubmitCode}>
-					<LabeledInput
-						id="invite-code"
-						label="Invite code"
-						placeholder="e.g. 12345"
-						inputmode="numeric"
-						bind:value={inviteCodeValue}
-						error={statusMessage || undefined}
-					/>
-					<Button type="submit" class="w-full">Continue</Button>
-				</form>
-			</Card.Content>
-		{:else}
-			<Card.Header>
-				<Card.Title>Stay in the loop</Card.Title>
-				<Card.Description>
-					Allow notifications so we can let you know when a menu or grocery list is shared with
-					you.
-				</Card.Description>
-			</Card.Header>
-			<Card.Content class="mt-3 flex flex-col items-center gap-4">
-				<Bell class="size-10" weight="duotone" />
-				<Button class="w-full" onclick={subscribeUser} disabled={subscribing}>
-					{#if subscribing}
+		<Card.Header>
+			<Card.Title>Enter your invitation code</Card.Title>
+			<Card.Description>
+				Ask your administrator for an 8-character code. Each code works once and expires after
+				15 minutes.
+			</Card.Description>
+		</Card.Header>
+		<Card.Content class="mt-3">
+			<form class="space-y-4" onsubmit={handleSubmitCode}>
+				<LabeledInput
+					id="invite-code"
+					label="Invitation code"
+					placeholder="ABCD2345"
+					autocomplete="one-time-code"
+					autocapitalize="characters"
+					spellcheck={false}
+					maxlength={8}
+					inputClass="text-center font-mono text-lg tracking-[0.25em] uppercase"
+					bind:value={inviteCodeValue}
+					disabled={submitting}
+					error={error ?? undefined}
+				/>
+				<Button type="submit" class="w-full" size="lg" disabled={submitting}>
+					{#if submitting}
 						<Spinner class="animate-spin" />
 					{/if}
-					Enable notifications
+					Continue
 				</Button>
-				{#if statusMessage}
-					<p class="text-destructive text-center text-xs">{statusMessage}</p>
-				{/if}
-				<Button variant="ghost" size="sm" class="w-full" onclick={() => goto("/")}>
-					Continue without notifications
-				</Button>
-			</Card.Content>
-		{/if}
+			</form>
+		</Card.Content>
+		<Card.Footer class="justify-center">
+			<Button variant="link" href="/signin/" class="text-sm">
+				Already have an account? Sign in
+			</Button>
+		</Card.Footer>
 	</Card.Root>
 </div>
