@@ -20,9 +20,7 @@
 	let importError = $state<string | null>(null);
 	let importing = $state(false);
 
-	const recipeList = $derived(
-		parsed === null ? [] : Array.isArray(parsed) ? parsed : [parsed],
-	);
+	const recipeList = $derived(parsed === null ? [] : Array.isArray(parsed) ? parsed : [parsed]);
 	const recipeCount = $derived(recipeList.length);
 
 	$effect(() => {
@@ -85,8 +83,8 @@
 		<Dialog.Header>
 			<Dialog.Title>Import recipes</Dialog.Title>
 			<Dialog.Description>
-				Choose a JSON file containing one recipe object or an array of recipes. Imports
-				always create new recipes.
+				Choose a JSON file containing one recipe object or an array of recipes. Imports always
+				create new recipes.
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -103,11 +101,11 @@
 			</div>
 
 			{#if importError}
-				<p class="text-destructive text-xs" role="alert">{importError}</p>
+				<p class="text-xs text-destructive" role="alert">{importError}</p>
 			{/if}
 
 			{#if parsed}
-				<div class="bg-muted/50 space-y-1 border p-3 text-xs">
+				<div class="space-y-1 border bg-muted/50 p-3 text-xs">
 					<p class="font-medium">
 						{recipeCount}
 						{recipeCount === 1 ? "recipe" : "recipes"} ready to import
@@ -115,7 +113,7 @@
 							from {fileName}
 						{/if}
 					</p>
-					<ul class="text-muted-foreground list-disc pl-4">
+					<ul class="list-disc pl-4 text-muted-foreground">
 						{#each recipeList as recipe, index (index)}
 							<li class="truncate">{recipe.name}</li>
 						{/each}
@@ -125,12 +123,7 @@
 		</div>
 
 		<Dialog.Footer>
-			<Button
-				type="button"
-				variant="outline"
-				disabled={importing}
-				onclick={() => (open = false)}
-			>
+			<Button type="button" variant="outline" disabled={importing} onclick={() => (open = false)}>
 				Cancel
 			</Button>
 			<Button type="button" disabled={importing || !parsed} onclick={handleImport}>

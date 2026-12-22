@@ -6,7 +6,7 @@
 	let { children }: { children?: Snippet } = $props();
 </script>
 
-<div class="bg-background text-foreground flex min-h-svh flex-col">
+<div class="flex min-h-svh flex-col bg-background text-foreground">
 	<div class="flex justify-end p-4">
 		<ModeToggle />
 	</div>

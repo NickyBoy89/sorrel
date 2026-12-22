@@ -47,7 +47,7 @@
 		)}
 	>
 		{#if ingredient.quantity}
-			<span class="text-muted-foreground shrink-0 text-xs">{ingredient.quantity}</span>
+			<span class="shrink-0 text-xs text-muted-foreground">{ingredient.quantity}</span>
 		{/if}
 		<span class="truncate">{ingredient.name}</span>
 	</label>

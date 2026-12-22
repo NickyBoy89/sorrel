@@ -118,9 +118,7 @@
 		<div class="space-y-3">
 			<div>
 				<h2 class="text-sm font-semibold">Dishes</h2>
-				<p class="text-muted-foreground text-xs">
-					Edit a dish and save to update the preview.
-				</p>
+				<p class="text-xs text-muted-foreground">Edit a dish and save to update the preview.</p>
 			</div>
 			{#if items.length === 0}
 				<EmptyState

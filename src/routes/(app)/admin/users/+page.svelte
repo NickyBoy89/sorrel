@@ -134,8 +134,7 @@
 			<Card.Header>
 				<Card.Title class="text-base">Create an invitation code</Card.Title>
 				<Card.Description>
-					Give this code to the person who should join. It works once and expires after 15
-					minutes.
+					Give this code to the person who should join. It works once and expires after 15 minutes.
 				</Card.Description>
 			</Card.Header>
 			<Card.Content class="space-y-3">
@@ -155,14 +154,16 @@
 				{#if activeInvites.length > 0}
 					<ul class="space-y-2">
 						{#each activeInvites as invite (invite.code)}
-							<li class="bg-muted/40 flex flex-col gap-2 border p-3 sm:flex-row sm:items-center sm:justify-between">
+							<li
+								class="flex flex-col gap-2 border bg-muted/40 p-3 sm:flex-row sm:items-center sm:justify-between"
+							>
 								<div class="space-y-1">
 									<p class="font-mono text-2xl font-bold tracking-[0.2em]">{invite.code}</p>
-									<p class="text-muted-foreground text-xs">
+									<p class="text-xs text-muted-foreground">
 										Expires in
 										<span
 											class={secondsRemaining(invite.expires_at) <= 60
-												? "text-destructive font-medium"
+												? "font-medium text-destructive"
 												: "font-medium"}
 										>
 											{formatRemaining(secondsRemaining(invite.expires_at))}
@@ -187,7 +188,7 @@
 						{/each}
 					</ul>
 				{:else}
-					<p class="text-muted-foreground text-sm">There are no active codes right now.</p>
+					<p class="text-sm text-muted-foreground">There are no active codes right now.</p>
 				{/if}
 			</Card.Content>
 		</Card.Root>
@@ -196,8 +197,8 @@
 			<Card.Header>
 				<Card.Title class="text-base">Add a user yourself</Card.Title>
 				<Card.Description>
-					Create an account on behalf of someone else. You will get their member ID to hand over
-					to them.
+					Create an account on behalf of someone else. You will get their member ID to hand over to
+					them.
 				</Card.Description>
 			</Card.Header>
 			<Card.Content>
@@ -224,10 +225,12 @@
 			<Card.Root class="py-2">
 				<ul class="divide-y">
 					{#each users as user (user.id)}
-						<li class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+						<li
+							class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+						>
 							<div class="min-w-0">
 								<p class="truncate text-sm font-medium">{fullName(user)}</p>
-								<p class="text-muted-foreground text-xs">
+								<p class="text-xs text-muted-foreground">
 									Member ID <span class="font-mono">{user.id}</span>
 								</p>
 							</div>

@@ -56,7 +56,7 @@
 	});
 </script>
 
-<div class="bg-background text-foreground min-h-svh">
+<div class="min-h-svh bg-background text-foreground">
 	<div class="print:hidden">
 		<PageContainer class="flex max-w-3xl items-center justify-between gap-2 py-3">
 			<Button variant="ghost" size="sm" href="/" class="-ml-2">
@@ -80,7 +80,11 @@
 		{:else if menu}
 			<MenuRenderer name={menu.name} date={toJsDate(menu.date)} {sections} />
 		{:else}
-			<EmptyState title="Menu not found" description="This menu may no longer be available." icon={Oven} />
+			<EmptyState
+				title="Menu not found"
+				description="This menu may no longer be available."
+				icon={Oven}
+			/>
 		{/if}
 	</PageContainer>
 </div>

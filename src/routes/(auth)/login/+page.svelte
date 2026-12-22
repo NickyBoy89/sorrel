@@ -42,17 +42,15 @@
 <div class="w-full max-w-sm">
 	<div class="mb-6 space-y-1 text-center">
 		<h1 class="text-2xl font-semibold tracking-tight">Welcome to Sorrel</h1>
-		<p class="text-muted-foreground text-sm">
-			Menus, meal plans, and grocery lists in one place.
-		</p>
+		<p class="text-sm text-muted-foreground">Menus, meal plans, and grocery lists in one place.</p>
 	</div>
 
 	<Card.Root>
 		<Card.Header>
 			<Card.Title>Enter your invitation code</Card.Title>
 			<Card.Description>
-				Ask your administrator for an 8-character code. Each code works once and expires after
-				15 minutes.
+				Ask your administrator for an 8-character code. Each code works once and expires after 15
+				minutes.
 			</Card.Description>
 		</Card.Header>
 		<Card.Content class="mt-3">

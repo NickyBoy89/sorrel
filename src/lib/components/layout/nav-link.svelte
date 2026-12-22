@@ -30,7 +30,7 @@
 		href={item.href}
 		aria-current={active ? "page" : undefined}
 		class={cn(
-			"text-muted-foreground flex flex-col items-center gap-0.5 py-2 text-[11px] transition-colors",
+			"flex flex-col items-center gap-0.5 py-2 text-[11px] text-muted-foreground transition-colors",
 			active && "text-foreground",
 		)}
 	>

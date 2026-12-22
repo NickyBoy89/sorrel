@@ -63,7 +63,7 @@
 <Card.Root class="relative">
 	<Card.Header>
 		<Card.Title class="text-base">
-			<a href={href} class="after:absolute after:inset-0 focus-visible:outline-none">
+			<a {href} class="after:absolute after:inset-0 focus-visible:outline-none">
 				{menu.name}
 			</a>
 		</Card.Title>
@@ -86,9 +86,7 @@
 							<PencilSimple />
 							Edit details
 						</DropdownMenu.Item>
-						<DropdownMenu.Item
-							onSelect={() => goto(`/admin/share-menu/?menu-id=${menu.id}`)}
-						>
+						<DropdownMenu.Item onSelect={() => goto(`/admin/share-menu/?menu-id=${menu.id}`)}>
 							<ShareNetwork />
 							Share with...
 						</DropdownMenu.Item>
@@ -128,7 +126,10 @@
 				>
 					Cancel
 				</Button>
-				<Button type="submit" disabled={saving || editName.trim().length === 0 || editDate.length === 0}>
+				<Button
+					type="submit"
+					disabled={saving || editName.trim().length === 0 || editDate.length === 0}
+				>
 					{#if saving}
 						<Spinner class="animate-spin" />
 					{/if}

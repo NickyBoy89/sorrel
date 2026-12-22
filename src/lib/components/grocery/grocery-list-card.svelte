@@ -122,7 +122,8 @@
 		<Card.Description class="flex items-center gap-2">
 			{#if itemCount !== null}
 				<Badge variant="secondary">
-					{itemCount} {itemCount === 1 ? "item" : "items"}
+					{itemCount}
+					{itemCount === 1 ? "item" : "items"}
 				</Badge>
 			{:else if countError === null}
 				<Skeleton class="h-5 w-14" />
@@ -204,7 +205,7 @@
 <ShareDialog
 	bind:open={shareOpen}
 	title={`Share ${displayName}`}
-	users={users}
+	{users}
 	loading={usersLoading}
 	onshare={handleShare}
 />

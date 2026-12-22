@@ -54,12 +54,7 @@
 				</Card.Description>
 			</Card.Header>
 			<Card.Content class="mt-3">
-				<MemberDetailsForm
-					submitting={submitting}
-					submitLabel="Create account"
-					{error}
-					onsubmit={addUser}
-				/>
+				<MemberDetailsForm {submitting} submitLabel="Create account" {error} onsubmit={addUser} />
 			</Card.Content>
 		</Card.Root>
 	{/if}

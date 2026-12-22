@@ -105,8 +105,9 @@
 {:else}
 	<div class="space-y-3">
 		<div class="flex items-center justify-between gap-2">
-			<p class="text-muted-foreground text-xs tabular-nums">
-				{recipes.length} {recipes.length === 1 ? "recipe" : "recipes"}
+			<p class="text-xs text-muted-foreground tabular-nums">
+				{recipes.length}
+				{recipes.length === 1 ? "recipe" : "recipes"}
 			</p>
 			<Button variant="ghost" size="sm" onclick={exportAll} disabled={exporting}>
 				{#if exporting}

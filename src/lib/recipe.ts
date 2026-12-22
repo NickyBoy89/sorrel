@@ -84,7 +84,9 @@ export const recipeColor = (name: string, description: string): string => {
 	return RECIPE_COLORS[hash % RECIPE_COLORS.length] ?? DEFAULT_RECIPE_COLOR;
 };
 
-export const recipeImageSrc = (recipe: Pick<Recipe | RecipeSummary, "id" | "image">): string | null => {
+export const recipeImageSrc = (
+	recipe: Pick<Recipe | RecipeSummary, "id" | "image">,
+): string | null => {
 	if (!recipe.image) return null;
 	if (/^(https?:|data:)/i.test(recipe.image)) return recipe.image;
 	return `${APIUrl}/api/v1/recipes/${recipe.id}/image`;

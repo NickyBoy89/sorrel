@@ -33,8 +33,7 @@
 		error = null;
 		try {
 			const rawUserId = localStorage.getItem("userId");
-			const parsedUserId =
-				rawUserId === null ? null : Number.parseInt(rawUserId);
+			const parsedUserId = rawUserId === null ? null : Number.parseInt(rawUserId);
 			const [userResult, menuResult, listResult] = await Promise.all([
 				parsedUserId === null || Number.isNaN(parsedUserId)
 					? Promise.resolve(null)
@@ -72,7 +71,7 @@
 		<section class="space-y-3">
 			<div>
 				<h2 class="text-sm font-semibold">Menus</h2>
-				<p class="text-muted-foreground text-xs">Menus that have been published for you.</p>
+				<p class="text-xs text-muted-foreground">Menus that have been published for you.</p>
 			</div>
 			{#if menus.length === 0}
 				<EmptyState
@@ -93,7 +92,7 @@
 			<div class="flex items-end justify-between gap-2">
 				<div>
 					<h2 class="text-sm font-semibold">Grocery lists</h2>
-					<p class="text-muted-foreground text-xs">Lists you can shop from or share.</p>
+					<p class="text-xs text-muted-foreground">Lists you can shop from or share.</p>
 				</div>
 				<Button href="/grocery_lists/" variant="outline" size="sm">Manage</Button>
 			</div>

@@ -1,7 +1,6 @@
 const SESSION_TOKEN_KEY = "sessionToken";
 
-const storage = (): Storage | null =>
-	typeof window === "undefined" ? null : window.localStorage;
+const storage = (): Storage | null => (typeof window === "undefined" ? null : window.localStorage);
 
 export const getSessionToken = (): string | null => storage()?.getItem(SESSION_TOKEN_KEY) ?? null;
 
@@ -26,5 +25,4 @@ export const clearSession = (): void => {
 	store.removeItem("userId");
 };
 
-export const hasSession = (): boolean =>
-	getSessionToken() !== null && getStoredMemberId() !== null;
+export const hasSession = (): boolean => getSessionToken() !== null && getStoredMemberId() !== null;

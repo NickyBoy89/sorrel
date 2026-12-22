@@ -20,6 +20,9 @@
 	bind:value
 	bind:ref
 	data-slot="command"
-	class={cn("bg-popover text-popover-foreground rounded-none flex size-full flex-col overflow-hidden", className)}
+	class={cn(
+		"flex size-full flex-col overflow-hidden rounded-none bg-popover text-popover-foreground",
+		className,
+	)}
 	{...restProps}
 />

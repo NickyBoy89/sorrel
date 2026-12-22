@@ -20,11 +20,11 @@
 	)}
 >
 	{#if Icon}
-		<Icon class="text-muted-foreground size-7" weight="duotone" />
+		<Icon class="size-7 text-muted-foreground" weight="duotone" />
 	{/if}
 	<h2 class="text-sm font-medium">{title}</h2>
 	{#if description}
-		<p class="text-muted-foreground max-w-sm text-xs">{description}</p>
+		<p class="max-w-sm text-xs text-muted-foreground">{description}</p>
 	{/if}
 	{#if action}
 		<div class="mt-2">{@render action()}</div>

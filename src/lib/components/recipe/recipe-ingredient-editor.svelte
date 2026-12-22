@@ -30,9 +30,7 @@
 
 <div class="space-y-3">
 	{#if ingredients.length === 0}
-		<p class="text-muted-foreground text-xs">
-			No ingredients yet. Add the first one below.
-		</p>
+		<p class="text-xs text-muted-foreground">No ingredients yet. Add the first one below.</p>
 	{/if}
 
 	{#each ingredients as ingredient, index (index)}

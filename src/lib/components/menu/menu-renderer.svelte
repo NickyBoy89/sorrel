@@ -16,7 +16,7 @@
 
 <article
 	class={cn(
-		"bg-card text-card-foreground font-serif mx-auto w-full max-w-2xl border px-6 py-10 text-center shadow-xs print:border-0 print:bg-white print:text-black print:shadow-none md:px-10 md:py-14",
+		"mx-auto w-full max-w-2xl border bg-card px-6 py-10 text-center font-serif text-card-foreground shadow-xs md:px-10 md:py-14 print:border-0 print:bg-white print:text-black print:shadow-none",
 		className,
 	)}
 >
@@ -35,7 +35,7 @@
 						<li class="space-y-1">
 							<p class="text-2xl leading-snug sm:text-3xl">{item.name}</p>
 							{#if item.description}
-								<p class="text-muted-foreground text-lg italic sm:text-xl print:text-black">
+								<p class="text-lg text-muted-foreground italic sm:text-xl print:text-black">
 									{item.description}
 								</p>
 							{/if}

@@ -3,7 +3,7 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
 
-import { build, files, version } from '$service-worker';
+import { build, files, version } from "$service-worker";
 
 declare var self: ServiceWorkerGlobalScope;
 
@@ -12,10 +12,10 @@ const CACHE = `cache-${version}`;
 
 const ASSETS = [
 	...build, // the app itself
-	...files  // everything in `static`
+	...files, // everything in `static`
 ];
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
 	// Create a new cache and add all files to it
 	async function addFilesToCache() {
 		const cache = await caches.open(CACHE);
@@ -25,7 +25,7 @@ self.addEventListener('install', (event) => {
 	event.waitUntil(addFilesToCache());
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
 	// Remove previous cached data from disk
 	async function deleteOldCaches() {
 		for (const key of await caches.keys()) {
@@ -36,11 +36,11 @@ self.addEventListener('activate', (event) => {
 	event.waitUntil(deleteOldCaches());
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
 	// ignore POST requests etc
-	if (event.request.method !== 'GET') return;
+	if (event.request.method !== "GET") return;
 
-	if (event.request.url.includes('/api/')) return;
+	if (event.request.url.includes("/api/")) return;
 
 	async function respond() {
 		const url = new URL(event.request.url);
@@ -63,10 +63,10 @@ self.addEventListener('fetch', (event) => {
 			// if we're offline, fetch can return a value that is not a Response
 			// instead of throwing - and we can't pass this non-Response to respondWith
 			if (!(response instanceof Response)) {
-				throw new Error('invalid response from fetch');
+				throw new Error("invalid response from fetch");
 			}
 
-			if (response.status === 200 && (event.request.url.indexOf('http') === 0)) {
+			if (response.status === 200 && event.request.url.indexOf("http") === 0) {
 				cache.put(event.request, response.clone());
 			}
 
@@ -87,23 +87,21 @@ self.addEventListener('fetch', (event) => {
 	event.respondWith(respond());
 });
 
-self.addEventListener('push', function (event: PushEvent) {
-	const payload = event.data?.text() ?? 'no payload';
+self.addEventListener("push", function (event: PushEvent) {
+	const payload = event.data?.text() ?? "no payload";
 	const data = JSON.parse(payload);
 	const registration = self.registration as ServiceWorkerRegistration;
 	event.waitUntil(
-		registration.showNotification('Novak Society Cafe', {
+		registration.showNotification("Novak Society Cafe", {
 			body: data.data,
 			data: {
 				url: data.url,
-			}
-		})
+			},
+		}),
 	);
 } as EventListener);
 
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener("notificationclick", (event) => {
 	event.notification.close();
-	event.waitUntil(
-		clients.openWindow(event.notification.data.url)
-	);
+	event.waitUntil(clients.openWindow(event.notification.data.url));
 });

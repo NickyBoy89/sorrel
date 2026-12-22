@@ -58,9 +58,7 @@
 
 	const imagePreview = $derived(
 		previewUrl ??
-			(imageRemoved || !recipe
-				? null
-				: recipeImageSrc({ id: recipe.id, image: recipe.image })),
+			(imageRemoved || !recipe ? null : recipeImageSrc({ id: recipe.id, image: recipe.image })),
 	);
 
 	$effect(() => {
@@ -203,7 +201,7 @@
 		<Card.Content class="space-y-4">
 			<div class="space-y-1">
 				<h2 class="text-sm font-semibold">Ingredients</h2>
-				<p class="text-muted-foreground text-xs">
+				<p class="text-xs text-muted-foreground">
 					Names link to your pantry ingredient library automatically.
 				</p>
 			</div>
@@ -215,7 +213,7 @@
 		<Card.Content class="space-y-4">
 			<div class="space-y-1">
 				<h2 class="text-sm font-semibold">Steps</h2>
-				<p class="text-muted-foreground text-xs">
+				<p class="text-xs text-muted-foreground">
 					Group steps into sections. Leave a section title blank to use “Steps”.
 				</p>
 			</div>
@@ -224,7 +222,7 @@
 	</Card.Root>
 
 	<div
-		class="bg-background/95 fixed inset-x-0 bottom-14 z-30 border-t p-3 backdrop-blur md:sticky md:bottom-0 md:mt-4 md:border-t-0 md:bg-transparent md:p-0 md:backdrop-blur-none"
+		class="fixed inset-x-0 bottom-14 z-30 border-t bg-background/95 p-3 backdrop-blur md:sticky md:bottom-0 md:mt-4 md:border-t-0 md:bg-transparent md:p-0 md:backdrop-blur-none"
 	>
 		<div class="mx-auto flex max-w-5xl gap-2">
 			<Button type="button" variant="outline" href={cancelHref} class="flex-1 md:flex-none">

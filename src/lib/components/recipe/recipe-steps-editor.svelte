@@ -13,11 +13,7 @@
 		idPrefix?: string;
 	};
 
-	let {
-		steps = $bindable([]),
-		disabled = false,
-		idPrefix = "recipe-step",
-	}: Props = $props();
+	let { steps = $bindable([]), disabled = false, idPrefix = "recipe-step" }: Props = $props();
 
 	const addSection = () => {
 		steps = [...steps, { section: "", steps: [""] }];
@@ -44,7 +40,7 @@
 
 <div class="space-y-3">
 	{#if steps.length === 0}
-		<p class="text-muted-foreground text-xs">
+		<p class="text-xs text-muted-foreground">
 			No steps yet. Add a section to start writing the method.
 		</p>
 	{/if}

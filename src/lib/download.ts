@@ -18,10 +18,6 @@ export const downloadBlob = (blob: Blob, filename: string): void => {
 	window.setTimeout(() => URL.revokeObjectURL(url), 0);
 };
 
-export const downloadText = (
-	text: string,
-	filename: string,
-	type = "application/json",
-): void => {
+export const downloadText = (text: string, filename: string, type = "application/json"): void => {
 	downloadBlob(new Blob([text], { type }), filename);
 };

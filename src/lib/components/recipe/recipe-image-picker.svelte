@@ -27,11 +27,13 @@
 </script>
 
 <div class="space-y-3">
-	<div class="bg-muted relative aspect-[4/3] w-full overflow-hidden border">
+	<div class="relative aspect-[4/3] w-full overflow-hidden border bg-muted">
 		{#if src}
 			<img {src} {alt} class="h-full w-full object-cover" />
 		{:else}
-			<div class="text-muted-foreground flex h-full w-full flex-col items-center justify-center gap-2">
+			<div
+				class="flex h-full w-full flex-col items-center justify-center gap-2 text-muted-foreground"
+			>
 				<Image class="size-10" aria-hidden="true" />
 				<span class="text-xs">No image yet</span>
 			</div>
@@ -47,13 +49,7 @@
 		{disabled}
 	/>
 	<div class="flex flex-wrap gap-2">
-		<Button
-			type="button"
-			variant="outline"
-			size="sm"
-			onclick={() => fileInput?.click()}
-			{disabled}
-		>
+		<Button type="button" variant="outline" size="sm" onclick={() => fileInput?.click()} {disabled}>
 			<UploadSimple />
 			{src ? "Replace image" : "Choose image"}
 		</Button>
@@ -64,7 +60,7 @@
 			</Button>
 		{/if}
 	</div>
-	<p class="text-muted-foreground text-xs">
+	<p class="text-xs text-muted-foreground">
 		JPEG, PNG, GIF or WebP, up to 10 MB. Cards crop the image to a 4:3 frame.
 	</p>
 </div>

@@ -65,8 +65,8 @@
 		aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
 	/>
 	{#if error}
-		<p id={`${id}-error`} class="text-destructive text-xs">{error}</p>
+		<p id={`${id}-error`} class="text-xs text-destructive">{error}</p>
 	{:else if hint}
-		<p id={`${id}-hint`} class="text-muted-foreground text-xs">{hint}</p>
+		<p id={`${id}-hint`} class="text-xs text-muted-foreground">{hint}</p>
 	{/if}
 </div>

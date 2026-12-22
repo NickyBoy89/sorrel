@@ -13,9 +13,9 @@
 	let { children }: Props = $props();
 </script>
 
-<div class="bg-background text-foreground min-h-svh">
+<div class="min-h-svh bg-background text-foreground">
 	<header
-		class="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-40 border-b backdrop-blur"
+		class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
 	>
 		<PageContainer class="flex h-12 items-center gap-2 py-0">
 			<a href="/" class="mr-2 text-sm font-semibold tracking-tight">Sorrel</a>

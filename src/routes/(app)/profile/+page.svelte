@@ -113,12 +113,7 @@
 						Manage menus and users
 					</Button>
 				{/if}
-				<Button
-					variant="destructive"
-					onclick={logOut}
-					disabled={signingOut}
-					class="justify-start"
-				>
+				<Button variant="destructive" onclick={logOut} disabled={signingOut} class="justify-start">
 					<SignOut />
 					{signingOut ? "Signing out…" : "Sign out"}
 				</Button>

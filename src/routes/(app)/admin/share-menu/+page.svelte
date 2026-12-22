@@ -82,9 +82,7 @@
 			if (failures === 0) {
 				toastSuccess("Menu shared");
 			} else {
-				toastError(
-					`${failures} notification${failures === 1 ? "" : "s"} could not be sent.`,
-				);
+				toastError(`${failures} notification${failures === 1 ? "" : "s"} could not be sent.`);
 			}
 		} catch (err) {
 			statuses = {};
@@ -142,11 +140,11 @@
 					</Label>
 					<Badge variant="ghost">#{user.id}</Badge>
 					{#if statuses[String(user.id)] === "pending"}
-						<Spinner class="text-muted-foreground size-4 animate-spin" />
+						<Spinner class="size-4 animate-spin text-muted-foreground" />
 					{:else if statuses[String(user.id)] === "success"}
-						<Check class="text-primary size-4" />
+						<Check class="size-4 text-primary" />
 					{:else if statuses[String(user.id)] === "error"}
-						<X class="text-destructive size-4" />
+						<X class="size-4 text-destructive" />
 					{/if}
 				</li>
 			{/each}

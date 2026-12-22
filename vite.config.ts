@@ -1,8 +1,8 @@
 import tailwindcss from "@tailwindcss/vite";
-import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
 
-const config: import('vite').UserConfig = {
+const config: import("vite").UserConfig = {
 	plugins: [
 		// Keep tailwindcss() before sveltekit(). @tailwindcss/vite scans the raw
 		// source of each module it sees. If it runs after vite-plugin-svelte it
@@ -12,7 +12,7 @@ const config: import('vite').UserConfig = {
 		// "Unknown word". With Tailwind first, it scans raw .svelte files instead.
 		tailwindcss(),
 		sveltekit(),
-	]
+	],
 };
 
 export default config;

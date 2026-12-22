@@ -1,6 +1,7 @@
 # Overview
 
 `sorrel` is a single-page application that is a combination of:
+
 1. Menu publisher
 2. Meal planner
 3. Grocery organizer
@@ -19,6 +20,7 @@
 The frontend is a multi-page Svelte + TypeScript site built to be served completely as a static site, and connect to a hosted API server (the `sorrel` backend)
 
 Rules:
+
 1. All frontend components should be implemented as reusable `shadcn` components, built on this appluication's custom components library. If a one-off UI interaction needs to be assembled, first determine if it does not already exist, then prefer implementing a new component over writing a one-off component to save time.
 2. All UI design should be mobile-first, and desktop second. Pages should all contain a configurable dark and light mode
 3. All API paths should be strongly-typed, and use codecs wherever possible. Never resort to `as` to escape the type system

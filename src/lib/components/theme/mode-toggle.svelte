@@ -38,30 +38,21 @@
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="end" class="min-w-36">
 		<DropdownMenu.Label>Theme</DropdownMenu.Label>
-		<DropdownMenu.Item
-			onSelect={() => setMode("light")}
-			data-active={isLight}
-		>
+		<DropdownMenu.Item onSelect={() => setMode("light")} data-active={isLight}>
 			<Sun />
 			Light
 			{#if isLight}
 				<Check class="ml-auto" />
 			{/if}
 		</DropdownMenu.Item>
-		<DropdownMenu.Item
-			onSelect={() => setMode("dark")}
-			data-active={isDark}
-		>
+		<DropdownMenu.Item onSelect={() => setMode("dark")} data-active={isDark}>
 			<Moon />
 			Dark
 			{#if isDark}
 				<Check class="ml-auto" />
 			{/if}
 		</DropdownMenu.Item>
-		<DropdownMenu.Item
-			onSelect={() => setMode("system")}
-			data-active={isSystem}
-		>
+		<DropdownMenu.Item onSelect={() => setMode("system")} data-active={isSystem}>
 			<Monitor />
 			System
 			{#if isSystem}

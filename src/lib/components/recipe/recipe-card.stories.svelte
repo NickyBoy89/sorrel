@@ -23,9 +23,7 @@
 			{ name: "Milk", quantity: "115g", notes: [] },
 			{ name: "Bread flour", quantity: "115g", notes: [] },
 		],
-		steps: [
-			{ section: "Butter + milk", steps: ["Melt the butter.", "Remove from the heat."] },
-		],
+		steps: [{ section: "Butter + milk", steps: ["Melt the butter.", "Remove from the heat."] }],
 	});
 
 	const recipeWithImage = Recipe.parse({
@@ -41,7 +39,7 @@
 
 <Story name="Placeholder" asChild>
 	<div class="w-72">
-		<RecipeCard recipe={recipe} />
+		<RecipeCard {recipe} />
 	</div>
 </Story>
 

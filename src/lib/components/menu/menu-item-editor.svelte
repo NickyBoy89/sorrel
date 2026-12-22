@@ -37,9 +37,7 @@
 			: [...menuSections, section],
 	);
 	const dirty = $derived(
-		name !== item.name ||
-			description !== item.description ||
-			section !== (item.section ?? "mains"),
+		name !== item.name || description !== item.description || section !== (item.section ?? "mains"),
 	);
 	const labelForSection = (value: string): string =>
 		value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value;

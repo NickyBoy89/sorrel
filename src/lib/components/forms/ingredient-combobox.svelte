@@ -49,9 +49,7 @@
 	);
 	const trimmedSearch = $derived(search.trim());
 	const matchingIngredient = $derived(
-		ingredients.find(
-			(ingredient) => ingredient.name.toLowerCase() === trimmedSearch.toLowerCase(),
-		),
+		ingredients.find((ingredient) => ingredient.name.toLowerCase() === trimmedSearch.toLowerCase()),
 	);
 	const canCreate = $derived(
 		trimmedSearch.length > 0 && matchingIngredient === undefined && oncreate !== undefined,
@@ -92,7 +90,7 @@
 		<span class={cn("truncate", selected === null && "text-muted-foreground")}>
 			{selected?.name ?? placeholder}
 		</span>
-		<CaretDown class="text-muted-foreground size-4 shrink-0" />
+		<CaretDown class="size-4 shrink-0 text-muted-foreground" />
 	</Popover.Trigger>
 	<Popover.Content class="p-0" align="start">
 		<Command.Root onStateChange={(state) => (search = state.search)}>

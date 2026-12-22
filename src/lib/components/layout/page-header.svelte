@@ -36,7 +36,7 @@
 				{title}
 			</h1>
 			{#if description}
-				<p class="text-muted-foreground text-xs md:text-sm">{description}</p>
+				<p class="text-xs text-muted-foreground md:text-sm">{description}</p>
 			{/if}
 		</div>
 		{#if actions}

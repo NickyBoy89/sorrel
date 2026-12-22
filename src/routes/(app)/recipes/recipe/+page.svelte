@@ -180,20 +180,20 @@
 		{/if}
 
 		{#if recipe.description}
-			<p class="text-muted-foreground text-sm">{recipe.description}</p>
+			<p class="text-sm text-muted-foreground">{recipe.description}</p>
 		{/if}
 
 		{#if recipe.active_time || recipe.total_time}
 			<div class="flex flex-wrap gap-2 text-xs">
 				{#if recipe.active_time}
-					<div class="bg-muted inline-flex items-center gap-1.5 border px-2.5 py-1 tabular-nums">
+					<div class="inline-flex items-center gap-1.5 border bg-muted px-2.5 py-1 tabular-nums">
 						<Clock class="size-3.5" aria-hidden="true" />
 						<span class="text-muted-foreground">Active</span>
 						<span class="font-medium">{recipe.active_time}</span>
 					</div>
 				{/if}
 				{#if recipe.total_time}
-					<div class="bg-muted inline-flex items-center gap-1.5 border px-2.5 py-1 tabular-nums">
+					<div class="inline-flex items-center gap-1.5 border bg-muted px-2.5 py-1 tabular-nums">
 						<Clock class="size-3.5" aria-hidden="true" />
 						<span class="text-muted-foreground">Total</span>
 						<span class="font-medium">{recipe.total_time}</span>
@@ -207,7 +207,7 @@
 				<h2 class="text-sm font-semibold">Ingredients</h2>
 				{#if recipe.ingredients.length === 0}
 					<Card.Root>
-						<Card.Content class="text-muted-foreground p-4 text-xs">
+						<Card.Content class="p-4 text-xs text-muted-foreground">
 							No ingredients listed.
 						</Card.Content>
 					</Card.Root>
@@ -219,13 +219,13 @@
 									<div class="flex items-start justify-between gap-3">
 										<span class="text-sm font-medium">{ingredient.name}</span>
 										{#if ingredient.quantity}
-											<span class="text-muted-foreground shrink-0 text-right text-xs tabular-nums">
+											<span class="shrink-0 text-right text-xs text-muted-foreground tabular-nums">
 												{ingredient.quantity}
 											</span>
 										{/if}
 									</div>
 									{#if ingredient.notes.length > 0}
-										<ul class="text-muted-foreground mt-1 list-disc space-y-0.5 pl-4 text-xs">
+										<ul class="mt-1 list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
 											{#each ingredient.notes as note, index (index)}
 												<li>{note}</li>
 											{/each}
@@ -242,9 +242,7 @@
 				<h2 class="text-sm font-semibold">Steps</h2>
 				{#if recipe.steps.length === 0}
 					<Card.Root>
-						<Card.Content class="text-muted-foreground p-4 text-xs">
-							No steps listed.
-						</Card.Content>
+						<Card.Content class="p-4 text-xs text-muted-foreground">No steps listed.</Card.Content>
 					</Card.Root>
 				{:else}
 					<Card.Root>

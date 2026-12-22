@@ -28,7 +28,7 @@
 	<Card.Root
 		class="h-full overflow-hidden py-0 transition-shadow group-hover:shadow-md group-focus-visible:ring-2"
 	>
-		<div class="bg-muted relative aspect-[4/3] w-full overflow-hidden">
+		<div class="relative aspect-[4/3] w-full overflow-hidden bg-muted">
 			{#if imageSrc && !imageFailed}
 				<img
 					src={imageSrc}
@@ -53,7 +53,7 @@
 					{recipe.description}
 				</Card.Description>
 			{/if}
-			<div class="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
 				<span class="tabular-nums">
 					{ingredientCount}
 					{ingredientCount === 1 ? "ingredient" : "ingredients"}

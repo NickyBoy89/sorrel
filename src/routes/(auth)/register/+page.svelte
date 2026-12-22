@@ -74,7 +74,7 @@
 
 <div class="w-full max-w-md">
 	{#if !codeLoaded}
-		<p class="text-muted-foreground text-center text-sm">Loading…</p>
+		<p class="text-center text-sm text-muted-foreground">Loading…</p>
 	{:else if inviteCode.length === 0}
 		<Card.Root>
 			<Card.Header>
@@ -89,9 +89,9 @@
 		</Card.Root>
 	{:else if step === "details"}
 		<div class="mb-4 space-y-1 text-center">
-			<p class="text-muted-foreground text-xs font-medium uppercase tracking-wide">Step 1 of 3</p>
+			<p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Step 1 of 3</p>
 			<h1 class="text-2xl font-semibold tracking-tight">Create your account</h1>
-			<p class="text-muted-foreground text-sm">Tell us your name so we know who you are.</p>
+			<p class="text-sm text-muted-foreground">Tell us your name so we know who you are.</p>
 		</div>
 		<Card.Root>
 			<Card.Header>
@@ -102,7 +102,7 @@
 			</Card.Header>
 			<Card.Content class="mt-3">
 				<MemberDetailsForm
-					submitting={submitting}
+					{submitting}
 					submitLabel="Create my account"
 					{error}
 					onsubmit={createAccount}
@@ -111,16 +111,16 @@
 		</Card.Root>
 	{:else if step === "notifications"}
 		<div class="mb-4 space-y-1 text-center">
-			<p class="text-muted-foreground text-xs font-medium uppercase tracking-wide">Step 2 of 3</p>
+			<p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Step 2 of 3</p>
 			<h1 class="text-2xl font-semibold tracking-tight">Stay up to date</h1>
-			<p class="text-muted-foreground text-sm">Notifications are optional.</p>
+			<p class="text-sm text-muted-foreground">Notifications are optional.</p>
 		</div>
 		<Card.Root>
 			<Card.Header>
 				<Card.Title>Turn on notifications</Card.Title>
 				<Card.Description>
-					Allow notifications so Sorrel can let you know when a menu or grocery list is shared
-					with you.
+					Allow notifications so Sorrel can let you know when a menu or grocery list is shared with
+					you.
 				</Card.Description>
 			</Card.Header>
 			<Card.Content class="mt-3 flex flex-col items-center gap-4">
@@ -149,7 +149,7 @@
 		</Card.Root>
 	{:else if registeredUser !== null}
 		<div class="mb-4 space-y-1 text-center">
-			<p class="text-muted-foreground text-xs font-medium uppercase tracking-wide">Step 3 of 3</p>
+			<p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Step 3 of 3</p>
 		</div>
 		<MemberIdReveal user={registeredUser} oncontinue={() => goto("/")} />
 	{/if}

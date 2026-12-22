@@ -20,9 +20,5 @@
 </script>
 
 <Story name="Default" asChild>
-	<IngredientCombobox
-		{ingredients}
-		value={null}
-		oncreate={async (name) => ({ id: 99, name })}
-	/>
+	<IngredientCombobox {ingredients} value={null} oncreate={async (name) => ({ id: 99, name })} />
 </Story>

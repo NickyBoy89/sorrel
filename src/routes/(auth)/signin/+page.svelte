@@ -53,7 +53,7 @@
 <div class="w-full max-w-sm">
 	<div class="mb-6 space-y-1 text-center">
 		<h1 class="text-2xl font-semibold tracking-tight">Welcome back</h1>
-		<p class="text-muted-foreground text-sm">Sign in to see your menus and grocery lists.</p>
+		<p class="text-sm text-muted-foreground">Sign in to see your menus and grocery lists.</p>
 	</div>
 
 	<Card.Root>

@@ -40,12 +40,7 @@
 </script>
 
 <Story name="Open" asChild>
-	<ShareDialog
-		open
-		title="Share Weekly shop"
-		users={users}
-		onshare={() => {}}
-	/>
+	<ShareDialog open title="Share Weekly shop" {users} onshare={() => {}} />
 </Story>
 
 <Story name="Loading" asChild>

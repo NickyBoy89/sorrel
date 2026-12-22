@@ -82,7 +82,7 @@
 		{:else}
 			<ul class="max-h-64 space-y-1 overflow-y-auto">
 				{#each users as user (user.id)}
-					<li class="hover:bg-muted flex items-center gap-2 px-1 py-1.5">
+					<li class="flex items-center gap-2 px-1 py-1.5 hover:bg-muted">
 						<Checkbox
 							id={`share-user-${user.id}`}
 							checked={selected.includes(user.id)}
@@ -97,9 +97,7 @@
 		{/if}
 
 		<Dialog.Footer>
-			<Button variant="outline" onclick={() => (open = false)} disabled={submitting}>
-				Cancel
-			</Button>
+			<Button variant="outline" onclick={() => (open = false)} disabled={submitting}>Cancel</Button>
 			<Button onclick={handleShare} disabled={selected.length === 0 || submitting || loading}>
 				{#if submitting}
 					<Spinner class="animate-spin" />

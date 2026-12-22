@@ -47,10 +47,8 @@
 		<Card.Description>{description}</Card.Description>
 	</Card.Header>
 	<Card.Content class="space-y-5">
-		<div class="bg-muted/40 space-y-1 rounded-none border p-4 text-center">
-			<p class="text-muted-foreground text-xs font-medium uppercase tracking-wide">
-				Member ID
-			</p>
+		<div class="space-y-1 rounded-none border bg-muted/40 p-4 text-center">
+			<p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Member ID</p>
 			<p class="font-mono text-4xl font-bold tracking-wider">{user.id}</p>
 			<Button variant="ghost" size="sm" class="mt-1" onclick={copyMemberId}>
 				{#if copied}
@@ -65,12 +63,12 @@
 
 		<div class="space-y-1 text-center">
 			<p class="text-sm font-medium">{fullName}</p>
-			<p class="text-muted-foreground text-sm">
+			<p class="text-sm text-muted-foreground">
 				Last name: <span class="font-medium text-foreground">{user.last_name}</span>
 			</p>
 		</div>
 
-		<p class="text-muted-foreground text-center text-xs">
+		<p class="text-center text-xs text-muted-foreground">
 			Please write down your member ID and keep it somewhere safe.
 		</p>
 

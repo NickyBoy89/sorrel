@@ -14,12 +14,7 @@
 		onsubmit: (details: MemberDetails) => Promise<void> | void;
 	};
 
-	let {
-		submitting = false,
-		submitLabel = "Continue",
-		error = null,
-		onsubmit,
-	}: Props = $props();
+	let { submitting = false, submitLabel = "Continue", error = null, onsubmit }: Props = $props();
 
 	let firstName = $state("");
 	let lastName = $state("");
@@ -83,7 +78,7 @@
 		/>
 	</div>
 
-	<div class="bg-muted/40 flex items-start gap-3 rounded-none border p-3">
+	<div class="flex items-start gap-3 rounded-none border bg-muted/40 p-3">
 		<Checkbox id="consent" bind:checked={consent} disabled={submitting} />
 		<Label for="consent" class="cursor-pointer text-sm leading-snug font-normal">
 			I agree that Sorrel may store my name and use it to share menus and grocery lists with me.

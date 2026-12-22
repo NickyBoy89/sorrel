@@ -1,15 +1,12 @@
 import z from "zod";
-import {
-	GroceryList,
-	GroceryItem,
-	Ingredient,
-	UpdateGroceryItem,
-} from "$lib/grocery_list";
+import { GroceryList, GroceryItem, Ingredient, UpdateGroceryItem } from "$lib/grocery_list";
 import { Api } from ".";
 
 export class GroceryListApi extends Api {
 	async findAll(): Promise<Array<GroceryList>> {
-		return this.requestJson("/api/v1/grocery_list").then((data) => z.array(GroceryList).parse(data));
+		return this.requestJson("/api/v1/grocery_list").then((data) =>
+			z.array(GroceryList).parse(data),
+		);
 	}
 
 	async findItems(groceryListId: number): Promise<Array<GroceryItem>> {
@@ -66,9 +63,7 @@ export class GroceryListApi extends Api {
 	}
 
 	async findIngredients(): Promise<Array<Ingredient>> {
-		return this.requestJson("/api/v1/ingredients").then((data) =>
-			z.array(Ingredient).parse(data),
-		);
+		return this.requestJson("/api/v1/ingredients").then((data) => z.array(Ingredient).parse(data));
 	}
 
 	async createIngredient(name: string): Promise<Ingredient> {

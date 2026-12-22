@@ -14,10 +14,7 @@
 </script>
 
 <Story name="Default" asChild>
-	<PageHeader
-		title="Grocery lists"
-		description="Plan what you need and share lists with others."
-	/>
+	<PageHeader title="Grocery lists" description="Plan what you need and share lists with others." />
 </Story>
 
 <Story name="With back and actions" asChild>

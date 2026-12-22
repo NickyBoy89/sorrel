@@ -36,5 +36,10 @@
 </Story>
 
 <Story name="Existing recipe" asChild>
-	<RecipeEditor {recipe} cancelHref="/recipes/" submitLabel="Save changes" onsubmit={async () => {}} />
+	<RecipeEditor
+		{recipe}
+		cancelHref="/recipes/"
+		submitLabel="Save changes"
+		onsubmit={async () => {}}
+	/>
 </Story>

@@ -118,12 +118,15 @@
 	</div>
 {:else}
 	<div class="space-y-6">
-		<form class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_9rem_auto] sm:items-end" onsubmit={addItem}>
+		<form
+			class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_9rem_auto] sm:items-end"
+			onsubmit={addItem}
+		>
 			<div class="flex flex-col gap-1.5">
 				<Label for="grocery-ingredient" class="text-foreground">Ingredient</Label>
 				<IngredientCombobox
 					id="grocery-ingredient"
-					ingredients={ingredients}
+					{ingredients}
 					bind:value={selectedIngredientId}
 					oncreate={createIngredient}
 					disabled={adding}

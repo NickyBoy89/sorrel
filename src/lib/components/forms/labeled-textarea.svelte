@@ -41,6 +41,6 @@
 		aria-describedby={error ? `${id}-error` : undefined}
 	/>
 	{#if error}
-		<p id={`${id}-error`} class="text-destructive text-xs">{error}</p>
+		<p id={`${id}-error`} class="text-xs text-destructive">{error}</p>
 	{/if}
 </div>

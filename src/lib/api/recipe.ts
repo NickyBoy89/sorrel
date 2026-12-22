@@ -14,15 +14,11 @@ const jsonHeaders = (): Record<string, string> => ({
 
 export class Recipes extends Api {
 	async findAll(): Promise<Array<RecipeSummary>> {
-		return this.requestJson("/api/v1/recipes").then((data) =>
-			z.array(RecipeSummary).parse(data),
-		);
+		return this.requestJson("/api/v1/recipes").then((data) => z.array(RecipeSummary).parse(data));
 	}
 
 	async find(recipeId: RecipeId): Promise<Recipe> {
-		return this.requestJson(`/api/v1/recipes/${recipeId}`).then((data) =>
-			Recipe.parse(data),
-		);
+		return this.requestJson(`/api/v1/recipes/${recipeId}`).then((data) => Recipe.parse(data));
 	}
 
 	async create(input: RecipeContent): Promise<Recipe> {
