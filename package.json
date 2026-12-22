@@ -12,6 +12,7 @@
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "format": "gofmt -w backend && prettier --write .",
     "codegen": "sqlc generate"
   },
   "devDependencies": {
@@ -32,6 +33,9 @@
     "cn": "^0.5.0",
     "mode-watcher": "^1.1.0",
     "phosphor-svelte": "^3.1.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "shadcn-svelte": "^1.8.2",
     "storybook": "^10.0.8",
     "svelte": "^5.63.0",
