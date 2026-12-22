@@ -156,7 +156,7 @@ var serveCommand = &cobra.Command{
 		grocerylists.RegisterHandlers(http.DefaultServeMux, authMiddleware)
 
 		// Recipes
-		recipes.RegisterHandlers(http.DefaultServeMux, authMiddleware)
+		recipes.RegisterHandlers(http.DefaultServeMux, &middleware.SessionMemberAuth{})
 
 		// User
 		http.HandleFunc("/api/validate-id", handleCheckUserId)

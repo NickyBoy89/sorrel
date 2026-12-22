@@ -16,16 +16,22 @@ type Recipe struct {
 	Yield       sql.NullString
 	ActiveTime  sql.NullString
 	TotalTime   sql.NullString
+	Image       sql.NullString
 }
 
 type RecipeIngredient struct {
 	ID           int64
 	RecipeID     int64
 	IngredientID int64
+	Quantity     string
+	Notes        string
+	Position     int64
 }
 
 type RecipeStep struct {
 	ID             int64
 	RecipeID       int64
+	Section        string
+	Content        string
 	SequenceNumber int64
 }

@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/NickyBoy89/sorrel/backend/internal/auth"
 	"github.com/NickyBoy89/sorrel/backend/internal/db"
 )
 
@@ -45,15 +46,7 @@ func createSession(userID int) (string, error) {
 }
 
 func bearerToken(r *http.Request) string {
-	header := strings.TrimSpace(r.Header.Get("Authorization"))
-	if header == "" {
-		return ""
-	}
-	const prefix = "Bearer "
-	if len(header) < len(prefix) || !strings.EqualFold(header[:len(prefix)], prefix) {
-		return ""
-	}
-	return strings.TrimSpace(header[len(prefix):])
+	return auth.BearerToken(r)
 }
 
 func userFromRequest(r *http.Request) (User, error) {

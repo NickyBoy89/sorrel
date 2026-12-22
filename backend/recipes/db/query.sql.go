@@ -10,7 +10,7 @@ import (
 )
 
 const findRecipes = `-- name: FindRecipes :many
-SELECT id, name, description, color, yield, active_time, total_time FROM recipes ORDER BY id
+SELECT id, name, description, color, yield, active_time, total_time, image FROM recipes ORDER BY name COLLATE NOCASE, id
 `
 
 func (q *Queries) FindRecipes(ctx context.Context) ([]Recipe, error) {
@@ -30,6 +30,7 @@ func (q *Queries) FindRecipes(ctx context.Context) ([]Recipe, error) {
 			&i.Yield,
 			&i.ActiveTime,
 			&i.TotalTime,
+			&i.Image,
 		); err != nil {
 			return nil, err
 		}
@@ -45,7 +46,7 @@ func (q *Queries) FindRecipes(ctx context.Context) ([]Recipe, error) {
 }
 
 const getRecipe = `-- name: GetRecipe :one
-SELECT id, name, description, color, yield, active_time, total_time FROM recipes WHERE id = ?
+SELECT id, name, description, color, yield, active_time, total_time, image FROM recipes WHERE id = ?
 `
 
 func (q *Queries) GetRecipe(ctx context.Context, id int64) (Recipe, error) {
@@ -59,12 +60,13 @@ func (q *Queries) GetRecipe(ctx context.Context, id int64) (Recipe, error) {
 		&i.Yield,
 		&i.ActiveTime,
 		&i.TotalTime,
+		&i.Image,
 	)
 	return i, err
 }
 
 const getRecipeIngredients = `-- name: GetRecipeIngredients :many
-SELECT id, recipe_id, ingredient_id FROM recipe_ingredients WHERE recipe_id = ?
+SELECT id, recipe_id, ingredient_id, quantity, notes, position FROM recipe_ingredients WHERE recipe_id = ? ORDER BY position, id
 `
 
 func (q *Queries) GetRecipeIngredients(ctx context.Context, recipeID int64) ([]RecipeIngredient, error) {
@@ -76,7 +78,47 @@ func (q *Queries) GetRecipeIngredients(ctx context.Context, recipeID int64) ([]R
 	var items []RecipeIngredient
 	for rows.Next() {
 		var i RecipeIngredient
-		if err := rows.Scan(&i.ID, &i.RecipeID, &i.IngredientID); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.RecipeID,
+			&i.IngredientID,
+			&i.Quantity,
+			&i.Notes,
+			&i.Position,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getRecipeSteps = `-- name: GetRecipeSteps :many
+SELECT id, recipe_id, section, content, sequence_number FROM recipe_step WHERE recipe_id = ? ORDER BY sequence_number, id
+`
+
+func (q *Queries) GetRecipeSteps(ctx context.Context, recipeID int64) ([]RecipeStep, error) {
+	rows, err := q.db.QueryContext(ctx, getRecipeSteps, recipeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RecipeStep
+	for rows.Next() {
+		var i RecipeStep
+		if err := rows.Scan(
+			&i.ID,
+			&i.RecipeID,
+			&i.Section,
+			&i.Content,
+			&i.SequenceNumber,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

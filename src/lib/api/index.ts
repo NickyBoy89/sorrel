@@ -1,3 +1,5 @@
+import { getSessionToken } from "$lib/session";
+
 export class ApiError extends Error {
 	readonly status: number;
 
@@ -16,7 +18,16 @@ export class Api {
 	}
 
 	async request(path: string, init?: RequestInit): Promise<Response> {
-		const response = await fetch(`${this.url}${path}`, init);
+		const headers = new Headers(init?.headers);
+		const token = getSessionToken();
+		if (token && !headers.has("Authorization")) {
+			headers.set("Authorization", `Bearer ${token}`);
+		}
+
+		const response = await fetch(`${this.url}${path}`, {
+			...init,
+			headers,
+		});
 		if (!response.ok) {
 			const body = await response.text().catch(() => "");
 			throw new ApiError(

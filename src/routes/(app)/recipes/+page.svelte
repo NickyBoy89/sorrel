@@ -2,6 +2,8 @@
 	import { onMount } from "svelte";
 	import ForkKnife from "phosphor-svelte/lib/ForkKnife";
 	import Plus from "phosphor-svelte/lib/Plus";
+	import UploadSimple from "phosphor-svelte/lib/UploadSimple";
+	import DownloadSimple from "phosphor-svelte/lib/DownloadSimple";
 	import Spinner from "phosphor-svelte/lib/Spinner";
 	import { APIUrl } from "$lib/constants.js";
 	import { Recipes } from "$lib/api/recipe.js";
@@ -9,20 +11,19 @@
 	import LoadingState from "$lib/components/feedback/loading-state.svelte";
 	import ErrorAlert from "$lib/components/feedback/error-alert.svelte";
 	import EmptyState from "$lib/components/feedback/empty-state.svelte";
-	import LabeledInput from "$lib/components/forms/labeled-input.svelte";
 	import RecipeCard from "$lib/components/recipe/recipe-card.svelte";
+	import RecipeImportDialog from "$lib/components/recipe/recipe-import-dialog.svelte";
 	import { Button } from "$lib/components/ui/button/index.js";
-	import * as Dialog from "$lib/components/ui/dialog/index.js";
-	import { DEFAULT_RECIPE_COLOR, type Recipe } from "$lib/recipe.js";
+	import type { RecipeImportPayload, RecipeSummary } from "$lib/recipe.js";
+	import { downloadText } from "$lib/download.js";
 	import { errorMessage } from "$lib/tools.js";
 	import { toastError, toastSuccess } from "$lib/toast.js";
 
-	let recipes = $state<Array<Recipe>>([]);
+	let recipes = $state<Array<RecipeSummary>>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
-	let createOpen = $state(false);
-	let newName = $state("");
-	let creating = $state(false);
+	let importOpen = $state(false);
+	let exporting = $state(false);
 
 	const api = new Recipes(APIUrl);
 
@@ -40,28 +41,35 @@
 
 	onMount(load);
 
-	const createRecipe = async (event: SubmitEvent) => {
-		event.preventDefault();
-		const name = newName.trim();
-		if (creating || name.length === 0) return;
-		creating = true;
+	const handleImport = async (payload: RecipeImportPayload) => {
+		const created = await api.import(payload);
+		const count = created.length;
+		toastSuccess(`Imported ${count} ${count === 1 ? "recipe" : "recipes"}`);
+		await load();
+	};
+
+	const exportAll = async () => {
+		if (exporting) return;
+		exporting = true;
 		try {
-			await api.create({ name, color: DEFAULT_RECIPE_COLOR, ingredient_ids: [] });
-			createOpen = false;
-			newName = "";
-			toastSuccess("Recipe created");
-			await load();
+			const json = await api.exportAllJson();
+			downloadText(json, "recipes.json");
+			toastSuccess("Recipes exported");
 		} catch (err) {
 			toastError(errorMessage(err));
 		} finally {
-			creating = false;
+			exporting = false;
 		}
 	};
 </script>
 
-<PageHeader title="Recipes" description="Save dishes and keep their ingredients handy.">
+<PageHeader title="Recipes" description="Save dishes, ingredients, and methods you want to cook.">
 	{#snippet actions()}
-		<Button size="sm" onclick={() => (createOpen = true)}>
+		<Button variant="outline" size="sm" onclick={() => (importOpen = true)}>
+			<UploadSimple />
+			Import
+		</Button>
+		<Button size="sm" href="/recipes/new/">
 			<Plus />
 			New recipe
 		</Button>
@@ -78,54 +86,43 @@
 {:else if recipes.length === 0}
 	<EmptyState
 		title="No recipes yet"
-		description="Create your first recipe to get started."
+		description="Create your first recipe, or import a JSON file exported from Sorrel."
 		icon={ForkKnife}
 	>
 		{#snippet action()}
-			<Button onclick={() => (createOpen = true)}>
-				<Plus />
-				New recipe
-			</Button>
+			<div class="flex flex-wrap justify-center gap-2">
+				<Button variant="outline" onclick={() => (importOpen = true)}>
+					<UploadSimple />
+					Import JSON
+				</Button>
+				<Button href="/recipes/new/">
+					<Plus />
+					New recipe
+				</Button>
+			</div>
 		{/snippet}
 	</EmptyState>
 {:else}
-	<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-		{#each recipes as recipe (recipe.id)}
-			<RecipeCard {recipe} />
-		{/each}
+	<div class="space-y-3">
+		<div class="flex items-center justify-between gap-2">
+			<p class="text-muted-foreground text-xs tabular-nums">
+				{recipes.length} {recipes.length === 1 ? "recipe" : "recipes"}
+			</p>
+			<Button variant="ghost" size="sm" onclick={exportAll} disabled={exporting}>
+				{#if exporting}
+					<Spinner class="animate-spin" />
+				{:else}
+					<DownloadSimple />
+				{/if}
+				Export all JSON
+			</Button>
+		</div>
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			{#each recipes as recipe (recipe.id)}
+				<RecipeCard {recipe} />
+			{/each}
+		</div>
 	</div>
 {/if}
 
-<Dialog.Root bind:open={createOpen}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>New recipe</Dialog.Title>
-			<Dialog.Description>Give the recipe a name to get started.</Dialog.Description>
-		</Dialog.Header>
-		<form class="space-y-4" onsubmit={createRecipe}>
-			<LabeledInput
-				id="new-recipe-name"
-				label="Name"
-				placeholder="e.g. Roast chicken"
-				bind:value={newName}
-				disabled={creating}
-			/>
-			<Dialog.Footer>
-				<Button
-					type="button"
-					variant="outline"
-					disabled={creating}
-					onclick={() => (createOpen = false)}
-				>
-					Cancel
-				</Button>
-				<Button type="submit" disabled={creating || newName.trim().length === 0}>
-					{#if creating}
-						<Spinner class="animate-spin" />
-					{/if}
-					Create
-				</Button>
-			</Dialog.Footer>
-		</form>
-	</Dialog.Content>
-</Dialog.Root>
+<RecipeImportDialog bind:open={importOpen} onimport={handleImport} />

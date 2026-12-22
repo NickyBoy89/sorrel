@@ -1,24 +1,26 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
+	import { onMount } from "svelte";
+	import Clock from "phosphor-svelte/lib/Clock";
 	import DotsThreeVertical from "phosphor-svelte/lib/DotsThreeVertical";
+	import DownloadSimple from "phosphor-svelte/lib/DownloadSimple";
+	import FilePdf from "phosphor-svelte/lib/FilePdf";
 	import ForkKnife from "phosphor-svelte/lib/ForkKnife";
 	import PencilSimple from "phosphor-svelte/lib/PencilSimple";
 	import Spinner from "phosphor-svelte/lib/Spinner";
+	import Trash from "phosphor-svelte/lib/Trash";
 	import { APIUrl } from "$lib/constants.js";
 	import { Recipes } from "$lib/api/recipe.js";
-	import PageHeader from "$lib/components/layout/page-header.svelte";
-	import LoadingState from "$lib/components/feedback/loading-state.svelte";
+	import ConfirmDialog from "$lib/components/feedback/confirm-dialog.svelte";
 	import ErrorAlert from "$lib/components/feedback/error-alert.svelte";
-	import EmptyState from "$lib/components/feedback/empty-state.svelte";
-	import LabeledInput from "$lib/components/forms/labeled-input.svelte";
-	import GroceryItemRow from "$lib/components/grocery/grocery-item-row.svelte";
+	import LoadingState from "$lib/components/feedback/loading-state.svelte";
+	import PageHeader from "$lib/components/layout/page-header.svelte";
 	import { Button, buttonVariants } from "$lib/components/ui/button/index.js";
 	import * as Card from "$lib/components/ui/card/index.js";
-	import * as Dialog from "$lib/components/ui/dialog/index.js";
 	import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
-	import type { Recipe, RecipeId } from "$lib/recipe.js";
-	import { RecipeId as RecipeIdCodec } from "$lib/recipe.js";
+	import { downloadBlob, downloadText, sanitizeFilename } from "$lib/download.js";
+	import { RecipeId, recipeColor, recipeImageSrc, type Recipe } from "$lib/recipe.js";
 	import { errorMessage } from "$lib/tools.js";
 	import { toastError, toastSuccess } from "$lib/toast.js";
 
@@ -26,16 +28,22 @@
 	let recipe = $state<Recipe | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
-	let renameOpen = $state(false);
-	let renameValue = $state("");
-	let saving = $state(false);
+	let imageFailed = $state(false);
+	let deleteOpen = $state(false);
+	let busy = $state<"json" | "pdf" | null>(null);
 
 	const api = new Recipes(APIUrl);
+
+	const imageSrc = $derived(recipe ? recipeImageSrc(recipe) : null);
+	const placeholderColor = $derived(
+		recipe ? recipeColor(recipe.name, recipe.description) : recipeColor("", ""),
+	);
 
 	const load = async () => {
 		if (recipeId === null) return;
 		loading = true;
 		error = null;
+		imageFailed = false;
 		try {
 			recipe = await api.find(recipeId);
 		} catch (err) {
@@ -47,39 +55,49 @@
 
 	onMount(async () => {
 		const rawId = page.url.searchParams.get("id");
-		const parsed = rawId === null ? Number.NaN : Number.parseInt(rawId);
-		if (Number.isNaN(parsed)) {
-			error = "No recipe was specified.";
+		const parsed = RecipeId.safeParse(rawId === null ? Number.NaN : Number(rawId));
+		if (!parsed.success) {
+			error = "No valid recipe was specified.";
 			loading = false;
 			return;
 		}
-		recipeId = RecipeIdCodec.parse(parsed);
+		recipeId = parsed.data;
 		await load();
 	});
 
-	const openRename = () => {
-		if (!recipe) return;
-		renameValue = recipe.name;
-		renameOpen = true;
-	};
-
-	const handleRename = async (event: SubmitEvent) => {
-		event.preventDefault();
-		const name = renameValue.trim();
-		if (saving || recipeId === null || name.length === 0) return;
-		saving = true;
+	const downloadJson = async () => {
+		if (!recipe || busy !== null) return;
+		busy = "json";
 		try {
-			await api.rename(recipeId, name);
-			renameOpen = false;
-			if (recipe) {
-				recipe = { ...recipe, name };
-			}
-			toastSuccess("Recipe renamed");
+			const json = await api.exportJson(recipe.id);
+			downloadText(json, sanitizeFilename(recipe.name, ".json"));
+			toastSuccess("Recipe JSON downloaded");
 		} catch (err) {
 			toastError(errorMessage(err));
 		} finally {
-			saving = false;
+			busy = null;
 		}
+	};
+
+	const downloadPdf = async () => {
+		if (!recipe || busy !== null) return;
+		busy = "pdf";
+		try {
+			const pdf = await api.exportPdf(recipe.id);
+			downloadBlob(pdf, sanitizeFilename(recipe.name, ".pdf"));
+			toastSuccess("Recipe PDF downloaded");
+		} catch (err) {
+			toastError(errorMessage(err));
+		} finally {
+			busy = null;
+		}
+	};
+
+	const deleteRecipe = async () => {
+		if (!recipe) return;
+		await api.delete(recipe.id);
+		toastSuccess("Recipe deleted");
+		await goto("/recipes/");
 	};
 </script>
 
@@ -93,6 +111,10 @@
 >
 	{#snippet actions()}
 		{#if recipe}
+			<Button variant="outline" size="sm" href={`/recipes/recipe/edit/?id=${recipe.id}`}>
+				<PencilSimple />
+				Edit
+			</Button>
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger
 					class={buttonVariants({ variant: "ghost", size: "icon-sm" })}
@@ -100,10 +122,27 @@
 				>
 					<DotsThreeVertical />
 				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="end" class="min-w-40">
-					<DropdownMenu.Item onSelect={openRename}>
-						<PencilSimple />
-						Rename recipe
+				<DropdownMenu.Content align="end" class="min-w-44">
+					<DropdownMenu.Item onSelect={downloadJson} disabled={busy !== null}>
+						{#if busy === "json"}
+							<Spinner class="animate-spin" />
+						{:else}
+							<DownloadSimple />
+						{/if}
+						Download JSON
+					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={downloadPdf} disabled={busy !== null}>
+						{#if busy === "pdf"}
+							<Spinner class="animate-spin" />
+						{:else}
+							<FilePdf />
+						{/if}
+						Download PDF
+					</DropdownMenu.Item>
+					<DropdownMenu.Separator />
+					<DropdownMenu.Item onSelect={() => (deleteOpen = true)}>
+						<Trash />
+						Delete recipe
 					</DropdownMenu.Item>
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
@@ -112,7 +151,7 @@
 </PageHeader>
 
 {#if loading}
-	<LoadingState rows={4} />
+	<LoadingState rows={5} />
 {:else if error}
 	<div class="space-y-3">
 		<ErrorAlert message={error} title="Could not load recipe" />
@@ -121,57 +160,117 @@
 		{/if}
 	</div>
 {:else if recipe}
-	<section class="space-y-2">
-		<h2 class="text-sm font-semibold">Ingredients</h2>
-		{#if recipe.ingredients.length === 0}
-			<EmptyState
-				title="No ingredients yet"
-				description="Ingredients attached to this recipe will show up here."
-				icon={ForkKnife}
-			/>
+	<article class="space-y-5">
+		{#if imageSrc && !imageFailed}
+			<div class="max-h-80 overflow-hidden border">
+				<img
+					src={imageSrc}
+					alt={recipe.name}
+					class="aspect-[16/9] h-full w-full object-cover"
+					onerror={() => (imageFailed = true)}
+				/>
+			</div>
 		{:else}
-			<Card.Root class="py-2">
-				<ul class="divide-y">
-					{#each recipe.ingredients as ingredient (ingredient.id)}
-						<li class="px-4">
-							<GroceryItemRow {ingredient} showActions={false} />
-						</li>
-					{/each}
-				</ul>
-			</Card.Root>
+			<div
+				class="flex aspect-[16/9] max-h-64 w-full items-center justify-center border"
+				style={`background-color: ${placeholderColor}`}
+			>
+				<ForkKnife class="size-14 text-white/85" aria-hidden="true" />
+			</div>
 		{/if}
-	</section>
+
+		{#if recipe.description}
+			<p class="text-muted-foreground text-sm">{recipe.description}</p>
+		{/if}
+
+		{#if recipe.active_time || recipe.total_time}
+			<div class="flex flex-wrap gap-2 text-xs">
+				{#if recipe.active_time}
+					<div class="bg-muted inline-flex items-center gap-1.5 border px-2.5 py-1 tabular-nums">
+						<Clock class="size-3.5" aria-hidden="true" />
+						<span class="text-muted-foreground">Active</span>
+						<span class="font-medium">{recipe.active_time}</span>
+					</div>
+				{/if}
+				{#if recipe.total_time}
+					<div class="bg-muted inline-flex items-center gap-1.5 border px-2.5 py-1 tabular-nums">
+						<Clock class="size-3.5" aria-hidden="true" />
+						<span class="text-muted-foreground">Total</span>
+						<span class="font-medium">{recipe.total_time}</span>
+					</div>
+				{/if}
+			</div>
+		{/if}
+
+		<div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+			<section class="space-y-2">
+				<h2 class="text-sm font-semibold">Ingredients</h2>
+				{#if recipe.ingredients.length === 0}
+					<Card.Root>
+						<Card.Content class="text-muted-foreground p-4 text-xs">
+							No ingredients listed.
+						</Card.Content>
+					</Card.Root>
+				{:else}
+					<Card.Root class="py-0">
+						<ul class="divide-y">
+							{#each recipe.ingredients as ingredient, index (index)}
+								<li class="px-4 py-3">
+									<div class="flex items-start justify-between gap-3">
+										<span class="text-sm font-medium">{ingredient.name}</span>
+										{#if ingredient.quantity}
+											<span class="text-muted-foreground shrink-0 text-right text-xs tabular-nums">
+												{ingredient.quantity}
+											</span>
+										{/if}
+									</div>
+									{#if ingredient.notes.length > 0}
+										<ul class="text-muted-foreground mt-1 list-disc space-y-0.5 pl-4 text-xs">
+											{#each ingredient.notes as note, index (index)}
+												<li>{note}</li>
+											{/each}
+										</ul>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</Card.Root>
+				{/if}
+			</section>
+
+			<section class="space-y-2">
+				<h2 class="text-sm font-semibold">Steps</h2>
+				{#if recipe.steps.length === 0}
+					<Card.Root>
+						<Card.Content class="text-muted-foreground p-4 text-xs">
+							No steps listed.
+						</Card.Content>
+					</Card.Root>
+				{:else}
+					<Card.Root>
+						<Card.Content class="space-y-5 p-4">
+							{#each recipe.steps as section, index (index)}
+								<div class="space-y-2">
+									<h3 class="text-sm font-semibold">{section.section}</h3>
+									<ol class="list-decimal space-y-2 pl-5 text-sm">
+										{#each section.steps as step, stepIndex (stepIndex)}
+											<li class="pl-1 leading-relaxed">{step}</li>
+										{/each}
+									</ol>
+								</div>
+							{/each}
+						</Card.Content>
+					</Card.Root>
+				{/if}
+			</section>
+		</div>
+	</article>
 {/if}
 
-<Dialog.Root bind:open={renameOpen}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>Rename recipe</Dialog.Title>
-			<Dialog.Description>Choose a new name for this recipe.</Dialog.Description>
-		</Dialog.Header>
-		<form class="space-y-4" onsubmit={handleRename}>
-			<LabeledInput
-				id="rename-recipe-name"
-				label="Name"
-				bind:value={renameValue}
-				disabled={saving}
-			/>
-			<Dialog.Footer>
-				<Button
-					type="button"
-					variant="outline"
-					disabled={saving}
-					onclick={() => (renameOpen = false)}
-				>
-					Cancel
-				</Button>
-				<Button type="submit" disabled={saving || renameValue.trim().length === 0}>
-					{#if saving}
-						<Spinner class="animate-spin" />
-					{/if}
-					Save
-				</Button>
-			</Dialog.Footer>
-		</form>
-	</Dialog.Content>
-</Dialog.Root>
+<ConfirmDialog
+	bind:open={deleteOpen}
+	title="Delete this recipe?"
+	description={`“${recipe?.name ?? "This recipe"}” will be permanently removed.`}
+	confirmLabel="Delete recipe"
+	onconfirm={deleteRecipe}
+/>
